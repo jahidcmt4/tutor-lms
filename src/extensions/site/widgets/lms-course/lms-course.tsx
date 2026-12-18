@@ -7,27 +7,32 @@
  * the click; after `onLogin` the view reloads and the enrollment is sent. "Enroll for free" posts
  * `POST /site/enroll { courseId }`; the server decides (MEMBER only, published, open, not full).
  * A 401 from enroll also leads to the login. In the Editor without `?course=` a sample course shows.
+ *
+ * Designs (`design` prop): Classic (Free), Sidebar and Banner (Pro, `useDesign`). All share the data,
+ * the CTA block (CourseCta.tsx) and the content sections (CourseSections.tsx); only the layout changes.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
 import type { CourseViewResponse, PublicCourse } from '../../../../lib/types.ts';
 import { isAbort, SiteApiError, siteErrorMessage, siteRequest } from '../../../../site/api.ts';
-import { linkTo, queryParam, viewMode } from '../../../../site/location.ts';
+import { linkTo, queryParam, viewMode, type ViewMode } from '../../../../site/location.ts';
 import { loggedIn, onLogin, onLogout, promptLogin } from '../../../../site/member.ts';
 import { COMMON } from '../../../../site/strings.ts';
-import { Button, ErrorState, ProgressBar, RichHtml, Spinner, StateMessage } from '../../../../site/ui/parts.tsx';
-import { ClockIcon, LessonsIcon, LevelIcon, QuizIcon } from '../../../../site/ui/icons.tsx';
-import { levelText } from '../../../../site/ui/format.ts';
+import { designProp, useDesign } from '../../../../site/ui/design.ts';
+import { ErrorState, ProDesignNote, Spinner, StateMessage } from '../../../../site/ui/parts.tsx';
 import { boolProp, colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
 import uiStyles from '../../../../site/ui/ui.module.css';
 import { defineWidget, type StringProps } from '../../../../site/ui/widget.ts';
 import { WidgetRoot } from '../../../../site/ui/WidgetRoot.tsx';
+import { CourseBannerLayout } from './CourseBannerLayout.tsx';
+import { CourseCta } from './CourseCta.tsx';
 import { CourseHero } from './CourseHero.tsx';
-import { CheckIcon, DotIcon, InfoIcon, PackageIcon, TagIcon, UserIcon } from './course-icons.tsx';
-import { COURSE_DEFAULTS, COURSE_PROPS, RADIUS_MAX, type CourseProp } from './lms-course.config.ts';
+import { AboutSection, ExtraInfo, IncludesSection, LearnList, OutlineSection, type CourseLayoutProps } from './CourseSections.tsx';
+import { CourseSidebarLayout } from './CourseSidebarLayout.tsx';
+import { COURSE_DEFAULTS, COURSE_DESIGNS, COURSE_PROPS, RADIUS_MAX, type CourseProp } from './lms-course.config.ts';
 import { courseCta, type Cta } from './lms-course.cta.ts';
+import { checkPurchase, clearPurchaseMarker, purchaseReturn, startPurchase, waitForEnrollment, type PurchaseCheck } from './lms-course.buy.ts';
 import { COURSE, COURSE_SAMPLE } from './lms-course.strings.ts';
 import styles from './lms-course.module.css';
-import { Outline } from './Outline.tsx';
 
 type Props = StringProps<CourseProp>;
 
@@ -77,41 +82,8 @@ function sampleView(): CourseViewResponse {
   return { course, enrollment: null, ownerPreview: false };
 }
 
-/** Titled icon list inside the sidebar card (requirements, audience, materials). */
-const InfoList: FC<{ title: string; items: string[]; icon: ReactNode }> = ({ title, items, icon }) =>
-  items.length === 0 ? null : (
-    <section className={styles.sideSection}>
-      <h3 className={styles.sideTitle}>{title}</h3>
-      <ul className={styles.iconList}>
-        {items.map((text, i) => (
-          <li key={`${i}-${text}`}>
-            <span className={styles.listIcon}>{icon}</span>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-
-/** "What you will learn": checklist in a soft panel. */
-const LearnList: FC<{ items: string[] }> = ({ items }) =>
-  items.length === 0 ? null : (
-    <section className={`${styles.section} ${styles.learn}`}>
-      <h3 className={styles.sectionTitle}>{COURSE.learn}</h3>
-      <ul className={styles.checkList}>
-        {items.map((text, i) => (
-          <li key={`${i}-${text}`}>
-            <span className={styles.checkIcon}>
-              <CheckIcon size={12} />
-            </span>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-
 const CourseWidget: FC<Props> = (props) => {
+  const { design, locked } = useDesign(designProp(props.design, COURSE_DESIGNS), COURSE_DESIGNS);
   const showOutline = boolProp(props.showOutline, COURSE_DEFAULTS.showOutline);
   const showInfo = boolProp(props.showInfo, COURSE_DEFAULTS.showInfo);
   const accent = colorProp(props.accentColor, COURSE_DEFAULTS.accentColor);
@@ -127,8 +99,24 @@ const CourseWidget: FC<Props> = (props) => {
   const [notice, setNotice] = useState('');
   const [enrollError, setEnrollError] = useState('');
   const wantsEnroll = useRef(false);
+  const [buying, setBuying] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  /** Order number of an unpaid offline order for this course (null = none). */
+  const [awaitingOrder, setAwaitingOrder] = useState<string | null>(null);
+  const wantsBuy = useRef(false);
   const ctaRef = useRef<HTMLDivElement>(null);
   const focusCta = useRef(false);
+  const [mode, setMode] = useState<ViewMode>('Site');
+
+  useEffect(() => {
+    let live = true;
+    void viewMode().then((m) => {
+      if (live) setMode(m);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Login / logout on this page: the token changes, so the view (enrollment, locks) is read again.
   useEffect(() => {
@@ -224,6 +212,78 @@ const CourseWidget: FC<Props> = (props) => {
     if (wantsEnroll.current && cta?.kind === 'enroll' && !enrolling) void enroll();
   }, [cta?.kind, enroll, enrolling]);
 
+  // Paid course (Pro): members go to the Wix checkout; visitors log in first, then continue.
+  const buy = useCallback(async () => {
+    if (!view || sample || buying) return;
+    if (!(member || view.viewer === 'member')) {
+      wantsBuy.current = true;
+      void askLogin();
+      return;
+    }
+    wantsBuy.current = false;
+    setBuying(true);
+    setEnrollError('');
+    setNotice('');
+    try {
+      await startPurchase(view.course.id); // navigates to the Wix checkout
+    } catch (err) {
+      if (err instanceof SiteApiError && err.status === 401) {
+        setMember(false);
+        wantsBuy.current = true;
+        void askLogin();
+      } else if (err instanceof SiteApiError && err.code === 'ALREADY_ENROLLED') {
+        setReloadKey((k) => k + 1);
+      } else if (err instanceof SiteApiError && err.code === 'AWAITING_PAYMENT') {
+        setAwaitingOrder('');
+      } else {
+        setEnrollError(siteErrorMessage(err));
+      }
+      setBuying(false);
+    }
+  }, [view, sample, buying, member, askLogin]);
+
+  // "Log in to buy" → login → the reloaded view is a member's: continue to checkout.
+  useEffect(() => {
+    if (wantsBuy.current && cta?.kind === 'buy' && view?.viewer === 'member' && !buying) void buy();
+  }, [cta?.kind, view?.viewer, buy, buying]);
+
+  // Back from the Wix checkout (marker or ?purchase=1): confirm the order, then read the view again.
+  // Any other visit of a member to a paid course: one quiet check, so an unpaid offline order shows
+  // "waiting for payment" (no second Buy) and an order paid meanwhile enrolls.
+  const courseId = view?.course.id ?? '';
+  const isEnrolled = Boolean(view?.enrollment);
+  const isPaid = view?.course.priceType === 'paid';
+  const viewer = view?.viewer;
+  useEffect(() => {
+    setAwaitingOrder(null);
+    if (!courseId || sample || isEnrolled || viewer !== 'member' || !isPaid) return;
+    const controller = new AbortController();
+    const returning = purchaseReturn(courseId);
+    const done = (result: PurchaseCheck) => {
+      if (controller.signal.aborted) return;
+      setConfirming(false);
+      if (result.status === 'enrolled') {
+        setNotice(COURSE.purchaseDone);
+        focusCta.current = true;
+        setReloadKey((k) => k + 1);
+      } else if (result.status === 'awaitingPayment') {
+        clearPurchaseMarker(courseId);
+        setNotice('');
+        setAwaitingOrder(result.orderNumber);
+      } else if (returning) {
+        setNotice(COURSE.purchaseSlow);
+      }
+    };
+    if (returning) {
+      setConfirming(true);
+      setNotice(COURSE.confirmingPurchase);
+      void waitForEnrollment(courseId, { signal: controller.signal }).then(done);
+    } else {
+      checkPurchase(courseId, controller.signal).then(done, () => undefined);
+    }
+    return () => controller.abort();
+  }, [courseId, viewer, isEnrolled, isPaid, sample]);
+
   // After enrolling, keyboard focus moves to the new "Start learning" link.
   useEffect(() => {
     if (!focusCta.current || cta?.kind === 'enroll') return;
@@ -257,190 +317,65 @@ const CourseWidget: FC<Props> = (props) => {
     body = <ErrorState message={load.message} onRetry={() => setReloadKey((k) => k + 1)} />;
   } else {
     const { course } = load.view;
-    const linkButton = (href: string, label: string) =>
-      href ? (
-        <a className={`${uiStyles.button} ${uiStyles.block} ${styles.ctaButton}`} href={href}>
-          {label}
-        </a>
-      ) : (
-        <Button block disabled className={styles.ctaButton}>
-          {label}
-        </Button>
-      );
-    let action;
-    let hint = '';
-    switch (cta!.kind) {
-      case 'preview':
-      case 'start':
-        action = linkButton(cta!.itemId ? learnHref(cta!.itemId) : '', cta!.label);
-        if (cta!.kind === 'preview') hint = COURSE.previewNote;
-        break;
-      case 'continue':
-        action = linkButton(learnHref(cta!.itemId), cta!.label);
-        break;
-      case 'completed':
-        action = cta!.certificateCode ? (
-          linkButton(linkTo('certificate', { code: cta!.certificateCode }), cta!.label)
-        ) : (
-          <>
-            <p className={styles.done}>
-              <span className={styles.doneIcon}>
-                <CheckIcon size={12} />
-              </span>
-              {cta!.label}
-            </p>
-            {cta!.itemId && (
-              <a className={`${uiStyles.button} ${uiStyles.secondary} ${uiStyles.block} ${styles.ctaButton}`} href={learnHref(cta!.itemId)}>
-                {COURSE.review}
-              </a>
-            )}
-          </>
-        );
-        break;
-      case 'paused':
-        action = (
-          <Button block disabled className={styles.ctaButton}>
-            {cta!.label}
-          </Button>
-        );
-        hint = COURSE.pausedHint;
-        break;
-      case 'buy':
-        action = (
-          <Button block disabled className={styles.ctaButton}>
-            {cta!.label}
-          </Button>
-        );
-        hint = COURSE.buyUnavailable;
-        break;
-      case 'login':
-        action = (
-          <Button block className={styles.ctaButton} data-preview={sample || undefined} onClick={() => void askLogin()} disabled={sample}>
-            {cta!.label}
-          </Button>
-        );
-        break;
-      case 'enroll':
-        action = (
-          <Button
-            block
-            className={styles.ctaButton}
-            data-preview={sample || undefined}
-            onClick={() => void enroll()}
-            disabled={sample || enrolling}
-            aria-busy={enrolling}
-          >
-            {enrolling && <span className={styles.btnSpinner} aria-hidden="true" />}
-            {enrolling ? COURSE.enrolling : cta!.label}
-          </Button>
-        );
-        break;
-    }
     const progress = load.view.enrollment && load.view.enrollment.status !== 'completed' ? load.view.enrollment.progressPct : null;
+    const ctaBlock = (
+      <CourseCta
+        cta={cta!}
+        sample={sample}
+        enrolling={enrolling}
+        progress={progress}
+        enrollError={enrollError}
+        notice={notice}
+        learnHref={learnHref}
+        onEnroll={() => void enroll()}
+        onBuy={() => void buy()}
+        myCoursesHref={sample ? '' : linkTo('myCourses', {})}
+        buying={buying || confirming}
+        awaitingOrder={awaitingOrder}
+        onLogin={() => void askLogin()}
+        ctaRef={ctaRef}
+      />
+    );
+    const badge = sample ? COMMON.sample : undefined;
+    const itemHref = sample ? () => '' : learnHref;
+    const layout: CourseLayoutProps = { course, badge, cta: ctaBlock, showInfo, showOutline, completed, itemHref };
+
+    let page;
+    if (design === 'sidebar') page = <CourseSidebarLayout {...layout} />;
+    else if (design === 'banner') page = <CourseBannerLayout {...layout} />;
+    else
+      page = (
+        <>
+          <CourseHero course={course} badge={badge}>
+            {ctaBlock}
+          </CourseHero>
+          <div className={styles.columns}>
+            <div className={styles.main}>
+              <AboutSection course={course} />
+              {showInfo && <LearnList items={course.learn} />}
+              {showOutline && <OutlineSection course={course} completed={completed} itemHref={itemHref} />}
+            </div>
+            {showInfo && (
+              <aside className={styles.side} aria-label={COURSE.includes}>
+                <IncludesSection course={course} />
+                <ExtraInfo course={course} />
+              </aside>
+            )}
+          </div>
+        </>
+      );
 
     body = (
       <>
         {sample && <p className={styles.note}>{COURSE.editorSampleNote}</p>}
-        <CourseHero course={course} badge={sample ? COMMON.sample : undefined}>
-          <div className={styles.cta} ref={ctaRef}>
-            {progress !== null && progress > 0 && (
-              <div className={styles.progress}>
-                <span className={styles.progressLabel} aria-hidden="true">
-                  {COURSE.progressLabel}
-                </span>
-                <ProgressBar value={progress} label={COURSE.progressLabel} />
-              </div>
-            )}
-            {action}
-            {hint && (
-              <p className={styles.hint}>
-                <InfoIcon size={14} />
-                <span>{hint}</span>
-              </p>
-            )}
-            {enrollError && <p className={styles.error} role="alert">{enrollError}</p>}
-            <p className={styles.notice} aria-live="polite">{notice}</p>
-          </div>
-        </CourseHero>
-        <div className={styles.columns}>
-          <div className={styles.main}>
-            {course.description && (
-              <section className={styles.section}>
-                <h3 className={styles.sectionTitle}>{COURSE.about}</h3>
-                <RichHtml html={course.description} className={styles.rich} />
-              </section>
-            )}
-            {showInfo && <LearnList items={course.learn} />}
-            {showOutline && (
-              <section className={styles.section}>
-                <div className={styles.sectionHead}>
-                  <h3 className={styles.sectionTitle}>{COURSE.outline}</h3>
-                  <span className={styles.sectionMeta}>
-                    {[COURSE.topics(course.outline.length), COMMON.lessons(course.lessons), course.quizzes > 0 ? COMMON.quizzes(course.quizzes) : '', COMMON.duration(course.durationMin)]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </div>
-                <Outline topics={course.outline} completed={completed} itemHref={sample ? () => '' : learnHref} />
-              </section>
-            )}
-          </div>
-          {showInfo && (
-            <aside className={styles.side} aria-label={COURSE.includes}>
-              <section className={styles.sideSection}>
-                <h3 className={styles.sideTitle}>{COURSE.includes}</h3>
-                <ul className={styles.iconList}>
-                  {course.lessons > 0 && (
-                    <li>
-                      <span className={styles.listIcon}><LessonsIcon /></span>
-                      <span>{COMMON.lessons(course.lessons)}</span>
-                    </li>
-                  )}
-                  {course.quizzes > 0 && (
-                    <li>
-                      <span className={styles.listIcon}><QuizIcon /></span>
-                      <span>{COMMON.quizzes(course.quizzes)}</span>
-                    </li>
-                  )}
-                  {course.durationMin > 0 && (
-                    <li>
-                      <span className={styles.listIcon}><ClockIcon /></span>
-                      <span>{COMMON.duration(course.durationMin)}</span>
-                    </li>
-                  )}
-                  <li>
-                    <span className={styles.listIcon}><LevelIcon /></span>
-                    <span>
-                      {COURSE.level}: {levelText(course.level)}
-                    </span>
-                  </li>
-                </ul>
-              </section>
-              <InfoList title={COURSE.requirements} items={course.requirements} icon={<DotIcon />} />
-              <InfoList title={COURSE.audience} items={course.audience} icon={<UserIcon />} />
-              <InfoList title={COURSE.materials} items={course.materials} icon={<PackageIcon />} />
-              {course.tags.length > 0 && (
-                <section className={styles.sideSection}>
-                  <h3 className={styles.sideTitle}>{COURSE.tags}</h3>
-                  <p className={styles.tagList}>
-                    {course.tags.map((t) => (
-                      <span key={t} className={styles.tagChip}>
-                        <TagIcon size={12} />
-                        {t}
-                      </span>
-                    ))}
-                  </p>
-                </section>
-              )}
-            </aside>
-          )}
-        </div>
+        {page}
       </>
     );
   }
 
   return (
     <WidgetRoot label={COURSE.regionLabel} accent={accent} radius={radius} className={styles.root}>
+      {locked && mode !== 'Site' && <ProDesignNote />}
       {body}
     </WidgetRoot>
   );

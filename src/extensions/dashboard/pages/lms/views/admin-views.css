@@ -2,7 +2,9 @@
    src/styles/wix-app-ui (pinned). 4px grid, semantic tokens, no raw colours. */
 
 /* Onboarding */
-.lms-onboarding .wx-steps__btn { cursor: default; }
+.lms-onboarding .wx-steps__btn { display: inline-flex; align-items: center; gap: var(--wx-space-8); white-space: nowrap; font: var(--wx-text-body); color: var(--wx-color-text-muted); cursor: default; }
+.lms-onboarding .wx-steps__step.is-done .wx-steps__btn { color: var(--wx-color-text); }
+.lms-onboarding .wx-steps__step.is-current .wx-steps__btn { font: var(--wx-text-body-strong); color: var(--wx-color-text); }
 .lms-onboarding__help { flex: 1 1 280px; text-wrap: pretty; }
 .lms-onboarding .wx-steps__next a.wx-btn { text-decoration: none; }
 
@@ -28,6 +30,8 @@
 .lms-set-color__swatch { flex: none; width: var(--wx-control-md); height: var(--wx-control-md); padding: var(--wx-space-4); border: 1px solid var(--wx-color-border); border-radius: var(--wx-radius-control); background: var(--wx-color-surface); cursor: pointer; }
 .lms-set-color__swatch:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
 .lms-set-usage { display: flex; flex-direction: column; gap: var(--wx-space-8); }
+/* In this column the shared .lms-search flex-basis (220px) became its height, pushing the icon far below. */
+.lms-set-usage .lms-search { flex: none; width: 100%; }
 .lms-set-usage__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--wx-space-12); }
 .lms-set-usage__count { font-variant-numeric: tabular-nums; }
 .lms-set-bar { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--wx-space-12); padding: var(--wx-space-16) var(--wx-space-24); border-radius: var(--wx-radius-card); background: var(--wx-color-surface); box-shadow: var(--wx-shadow-card); }
@@ -48,3 +52,21 @@
 .lms-plans__note.wx-hint { margin: var(--wx-space-16) 0 0; }
 .lms-plans__mark { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--wx-radius-round); vertical-align: middle; color: var(--wx-color-text-muted); }
 .lms-plans__mark.is-included { color: var(--wx-color-success); }
+
+/* Set up payments (PaymentsSetup, owner decision 2026-12-18) */
+.lms-pay__head-actions { display: inline-flex; flex: none; align-items: center; gap: var(--wx-space-8); }
+.lms-pay__help { margin: 0; text-wrap: pretty; }
+.lms-pay__list { display: flex; flex-direction: column; gap: var(--wx-space-12); margin: 0; padding: 0; list-style: none; }
+.lms-pay__step { display: flex; align-items: flex-start; gap: var(--wx-space-12); padding: var(--wx-space-12) var(--wx-space-16); border-radius: var(--wx-radius-panel); background: var(--wx-color-fill); }
+.lms-pay__mark { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--wx-space-24); height: var(--wx-space-24); border-radius: var(--wx-radius-round); background: var(--wx-color-surface); color: var(--wx-color-text-muted); }
+.lms-pay__step.is-done .lms-pay__mark { background: var(--wx-color-success-subtle); color: var(--wx-color-success-text); }
+.lms-pay__step.is-todo .lms-pay__mark { background: var(--wx-color-warning-subtle); color: var(--wx-color-warning-text); }
+.lms-pay__text { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--wx-space-4); min-width: 0; }
+.lms-pay__text .wx-hint { text-wrap: pretty; }
+.lms-pay__name { font: var(--wx-text-body-strong); color: var(--wx-color-text); }
+.lms-pay__confirm { display: inline-flex; align-items: center; gap: var(--wx-space-8); margin-top: var(--wx-space-4); font: var(--wx-text-body); color: var(--wx-color-text-body); }
+.lms-pay__action { flex: none; white-space: nowrap; }
+a.lms-pay__action { text-decoration: none; }
+.lms-pay-banner { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.lms-pay-banner__text { flex: 1 1 280px; text-wrap: pretty; }
+@media (max-width: 640px) { .lms-pay__step { flex-wrap: wrap; } .lms-pay__action { margin-left: calc(var(--wx-space-24) + var(--wx-space-12)); } }

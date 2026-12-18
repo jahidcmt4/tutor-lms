@@ -10,6 +10,7 @@ import {
   completeCourse,
   enrollFree,
   learnFailure,
+  siteNotReady,
   markLessonComplete,
   readCatalog,
   readCourseView,
@@ -596,6 +597,17 @@ test('learnFailure maps errors to safe answers; member snapshot picks name, emai
     assert.equal(learnFailure('r', new Error('secret detail'), 'F').message, 'Something went wrong. Try again');
   } finally {
     console.error = orig;
+  }
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    // WDE0110 "Wix CMS app is not installed for site" / WDE0025: visitors get the calm NOT_READY answer.
+    const noCms = new Error('WDE0110: Wix CMS app is not installed for site');
+    assert.deepEqual(learnFailure('r', noCms, 'F'), { status: 503, code: 'NOT_READY', message: 'Courses are not available yet' });
+    assert.equal(siteNotReady('r', { details: { applicationError: { code: 'WDE0025' } } })?.code, 'NOT_READY');
+    assert.equal(siteNotReady('r', new Error('WDE0014 quota')), null);
+  } finally {
+    console.warn = warn;
   }
   assert.deepEqual(snapshotFrom({ loginEmail: 'a@b.co', contactId: 'c', contact: { firstName: 'Ann', lastName: ' Lee ' }, profile: { nickname: 'al' } }), {
     memberName: 'Ann Lee', memberEmail: 'a@b.co', contactId: 'c',

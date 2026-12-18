@@ -125,3 +125,29 @@ body:has(.lms-app) { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .lms-app *, .lms-modal-root * { transition: none !important; }
 }
+
+/* Typography 2026-12-18: use the Wix dashboard font (Madefor, shipped by WDS styles.global.css) instead of
+   Inter, which is not loaded here and fell back to the system font. Numbers a bit heavier. */
+/* The text tokens are resolved on :root, so they are set again here with the new font. */
+.lms-app.wx-app {
+  --wx-font-sans: Madefor, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --wx-text-page: 700 24px/32px var(--wx-font-sans);
+  --wx-text-heading: 700 20px/28px var(--wx-font-sans);
+  --wx-text-title: 700 16px/24px var(--wx-font-sans);
+  --wx-text-body: 400 14px/24px var(--wx-font-sans);
+  --wx-text-body-strong: 600 14px/24px var(--wx-font-sans);
+  --wx-text-label: 500 12px/16px var(--wx-font-sans);
+  --wx-text-label-strong: 600 12px/16px var(--wx-font-sans);
+  --wx-text-kpi: 700 32px/40px var(--wx-font-sans);
+  font: var(--wx-text-body);
+  -webkit-font-smoothing: antialiased;
+}
+.lms-app .wx-hero .wx-hero__title { font: 700 32px/40px var(--wx-font-sans); }
+.lms-app .wx-stat__value { font: var(--wx-text-kpi); letter-spacing: -0.01em; }
+.lms-app .wx-stat__label { font: var(--wx-text-body-strong); color: var(--wx-color-text); }
+.lms-app .wx-card__title { letter-spacing: -0.005em; }
+.lms-app .wx-tab { font-weight: 500; }
+
+/* CMS missing: "One step to finish setup" (StorageSetup.tsx) */
+.lms-storage-setup__steps { margin: 0; padding-left: var(--wx-space-24); display: flex; flex-direction: column; gap: var(--wx-space-8); font: var(--wx-text-body); color: var(--wx-color-text-body); }
+.lms-storage-setup__actions { display: flex; flex-wrap: wrap; gap: var(--wx-space-12); }

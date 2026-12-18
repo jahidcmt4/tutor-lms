@@ -38,20 +38,20 @@ test('plan config: every plan sets every feature, copy follows the copy rules', 
 });
 
 test('the owner split: Free and Pro (PLAN-01)', () => {
-  assert.deepEqual(FEATURES.filter((f) => !canUse('free', f)), ['paidCourses', 'certificates', 'studentExport']);
+  assert.deepEqual(FEATURES.filter((f) => !canUse('free', f)), ['paidCourses', 'certificates', 'studentExport', 'proDesigns']);
   assert.ok(FEATURES.every((f) => canUse('pro', f)));
   assert.deepEqual(PLAN_LIMITS, { free: { publishedCourses: 2 }, pro: { publishedCourses: null } });
   assert.deepEqual(PLAN_NAMES, { free: 'Free', pro: 'Pro' });
   assert.equal(DEFAULT_TIER, 'free');
-  assert.equal(PAID_COURSES_AVAILABLE, false);
+  assert.equal(PAID_COURSES_AVAILABLE, true);
   assert.equal(SERVER_PDF_AVAILABLE, false);
   assert.ok(!Object.keys(config).some((k) => /WATERMARK|PRICE/i.test(k)), 'no watermark, no prices');
 });
 
 test('plan lines follow the limits and flags', () => {
-  assert.deepEqual(PLAN_LINES.map((l) => l.label), ['Published courses', 'Paid courses', 'Certificates', 'Student export']);
-  assert.deepEqual(PLAN_LINES.map((l) => l.text('free')), ['Up to 2', 'Not included', 'Not included', 'Not included']);
-  assert.deepEqual(PLAN_LINES.map((l) => l.text('pro')), ['Unlimited', 'Included', 'Included', 'Included']);
+  assert.deepEqual(PLAN_LINES.map((l) => l.label), ['Published courses', 'Paid courses', 'Certificates', 'Student export', 'Widget designs']);
+  assert.deepEqual(PLAN_LINES.map((l) => l.text('free')), ['Up to 2', 'Not included', 'Not included', 'Not included', '1 design per widget']);
+  assert.deepEqual(PLAN_LINES.map((l) => l.text('pro')), ['Unlimited', 'Included', 'Included', 'Included', '3 designs per widget']);
 });
 
 test('limits', () => {
@@ -71,8 +71,9 @@ test('publish: third publish on Free refused, Pro unlimited, republish always al
 });
 
 test('paid courses: refused while the flag is false, Pro only when on (CRS-03)', () => {
-  assert.equal(canSellPaid('pro'), false);
+  assert.equal(canSellPaid('pro'), true);
   assert.equal(canSellPaid('free'), false);
+  assert.equal(canSellPaid('pro', false), false);
   assert.equal(canSellPaid('pro', true), true);
   assert.equal(canSellPaid('free', true), false);
 });

@@ -2,7 +2,7 @@ import { extensions } from '@wix/custom-extensions'
 
 export default extensions.dashboardPage({
   id: 'e0cc6956-f97b-4ea4-870d-0326c7bd9845',
-  title: "LMS",
+  title: "Addonzeo LMS",
   routePath: 'lms',
   component: './extensions/dashboard/pages/lms/lms.tsx',
   fullPage: false,

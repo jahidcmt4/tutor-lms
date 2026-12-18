@@ -20,7 +20,7 @@
 .wx-app p { text-wrap: pretty; }
 /* LMS local fix 2026-12-18: skip .wx-btn buttons, else this (0,1,1) beats .wx-btn (0,1,0) and button text
    takes the surrounding colour (dark text on the brand button inside .wx-empty). */
-.wx-app button:not([class*="wx-btn"]) { font: inherit; color: inherit; }
+:where(.wx-app button:not([class*="wx-btn"])) { font: inherit; color: inherit; } /* :where = 0 specificity, so .wx-tab / .wx-stat fonts win */
 .wx-app a { color: var(--wx-color-brand); }
 .wx-app code { font: var(--wx-text-mono); padding: var(--wx-space-4) var(--wx-space-8); border-radius: var(--wx-space-4); background: var(--wx-color-fill); color: var(--wx-color-text); }
 

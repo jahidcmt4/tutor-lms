@@ -328,6 +328,43 @@ export interface State {
   /** Ring of the last 200 processed event ids. */
   processedEvents: string[];
   lastAutomationsError: { at: IsoDate; message: string } | null;
+  /** Carts made by `POST /site/checkout` (newest last, capped): maps an order back to its course and buyer (chunk 033). */
+  pendingCheckouts: PendingCheckout[];
+  /** Orders for our courses that could not enroll anyone (newest last, capped), for the owner (chunk 033). */
+  unmatchedOrders: UnmatchedOrder[];
+  /** Approved but unpaid orders of our courses (offline / manual payment), newest last, capped: the course page shows "waiting for payment". */
+  awaitingPayment: AwaitingPayment[];
+}
+
+/** An approved order of ours that is not paid yet (e.g. bKash / cash). Enrolls when the owner marks it paid. */
+export interface AwaitingPayment {
+  orderId: string;
+  orderNumber: string;
+  /** The order's `checkoutId` (= our cart id), used by the confirm check to search the order again. */
+  checkoutId: string;
+  courseId: string;
+  memberId: string;
+  at: IsoDate;
+}
+
+/** One eCommerce cart we created for a course purchase (Cart V2 `_id` = the order's `checkoutId`). */
+export interface PendingCheckout {
+  cartId: string;
+  courseId: string;
+  memberId: string;
+  at: IsoDate;
+}
+
+export type UnmatchedReason = 'no_member' | 'course_missing' | 'not_paid' | 'enroll_failed';
+
+/** An order line of ours that did not become an enrollment. The owner can add the student by hand. */
+export interface UnmatchedOrder {
+  orderId: string;
+  /** Order number shown in the Wix dashboard ('' when unknown). */
+  orderNumber: string;
+  courseId: string;
+  reason: UnmatchedReason;
+  at: IsoDate;
 }
 
 // ---------- endpoint shapes (architecture §5) ----------
@@ -480,6 +517,8 @@ export interface PublicCourseCard {
   lessons: number;
   quizzes: number;
   durationMin: number;
+  /** Site payment currency (ISO 4217, e.g. 'USD'); '' or missing = show the number only. */
+  currency?: string;
 }
 
 export interface PublicCourse extends PublicCourseCard {
@@ -493,6 +532,11 @@ export interface PublicCourse extends PublicCourseCard {
   outline: OutlineTopic[];
   enrollmentOpen: boolean;
   completionMode: CompletionMode;
+}
+
+/** `GET /site/plan`: may the Pro widget designs show on this site? */
+export interface SitePlanFlag {
+  pro: boolean;
 }
 
 export interface CourseViewResponse {
@@ -605,5 +649,15 @@ export interface CheckoutRequest {
   courseId: string;
 }
 export interface CheckoutResponse {
+  /** Wix checkout page for a cart holding this one course (server price). */
   checkoutUrl: string;
+}
+
+/** `POST /site/checkout-confirm`: true once the member is enrolled (by the order event or by this check). */
+export interface CheckoutConfirmResponse {
+  enrolled: boolean;
+  /** 'awaitingPayment': the member's order exists but is not paid yet (offline payment); 'none': no order found. */
+  status: 'enrolled' | 'awaitingPayment' | 'none';
+  /** Wix order number when `status` is 'awaitingPayment'. */
+  orderNumber?: string;
 }

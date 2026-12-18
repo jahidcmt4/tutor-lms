@@ -24,4 +24,10 @@ import memberDeleted from './extensions/backend/events/member-deleted/member-del
 
 import appRemoved from './extensions/backend/events/app-removed/app-removed.extension.ts';
 
-export default app().use(dataCollections).use(lms).use(planPurchased).use(planChanged).use(planAutoRenewalCancelled).use(planReactivated).use(lmsCatalog).use(lmsCourse).use(lmsPlayer).use(lmsMyCourses).use(memberDeleted).use(appRemoved);
+import orderApproved from './extensions/backend/events/order-approved/order-approved.extension.ts';
+
+import orderPaymentStatusUpdated from './extensions/backend/events/order-payment-status-updated/order-payment-status-updated.extension.ts';
+
+import lmsCertificate from './extensions/site/widgets/lms-certificate/lms-certificate.extension.ts';
+
+export default app().use(dataCollections).use(lms).use(planPurchased).use(planChanged).use(planAutoRenewalCancelled).use(planReactivated).use(lmsCatalog).use(lmsCourse).use(lmsPlayer).use(lmsMyCourses).use(memberDeleted).use(appRemoved).use(orderApproved).use(orderPaymentStatusUpdated).use(lmsCertificate);

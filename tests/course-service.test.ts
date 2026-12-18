@@ -344,6 +344,18 @@ test('publish: Free limit 2 counted on the server; republish and Pro are fine', 
   assert.equal((await setPublished(deps, c._id, true, pro)).status, 'published');
 });
 
+test('publish: a paid course is published only where it can be sold (Pro + flag)', async () => {
+  const { deps } = setup(true);
+  const a = await seeded(deps, 'Paid');
+  const paid = (await updateCourse(deps, a._id, a.rev, { priceType: 'paid', price: 30 }, pro)).course;
+  await rejects(setPublished(deps, paid._id, true, free), 403, 'PRO_REQUIRED');
+  assert.equal((await setPublished(deps, paid._id, true, pro)).status, 'published');
+  const off = setup(false);
+  const b = await seeded(off.deps, 'Stored paid');
+  await off.deps.courses.update({ ...b, priceType: 'paid', price: 30 }, b.rev);
+  await rejects(setPublished(off.deps, b._id, true, pro), 403, 'NOT_AVAILABLE');
+});
+
 test('unpublish: Draft again, enrollments kept, frees a Free slot', async () => {
   const { deps } = setup();
   const a = await seeded(deps, 'A');

@@ -135,7 +135,7 @@ export const COURSE_MESSAGES = {
   proRequired: 'Paid courses are part of the Pro plan',
   notAvailable: 'Paid courses are not available yet',
   storageFull: 'This site has no room for more content. Remove old items or upgrade the Wix site plan',
-  storageMissing: 'The app storage is not set up on this site yet. Add CMS to the site (Editor > CMS), then reinstall the app or update it to the latest version',
+  storageMissing: 'This site does not have the CMS yet, so the app cannot save. In the Editor click CMS on the left, then Start Now or Add to site. Then open the Overview tab and click Check again',
   saveFailed: 'The course could not be saved. Try again',
 } as const;
 
@@ -450,6 +450,10 @@ export async function setPublished(deps: CourseDeps, id: string, publish: boolea
     throw new CourseError(400, 'EMPTY_COURSE', COURSE_MESSAGES.emptyCourse, 'course.curriculum');
   }
   const tier = await getTier();
+  // A paid course is only published where it can be sold (Pro + flag); a site back on Free sets it Free first.
+  if (stored.priceType === 'paid' && !canSellPaid(tier, deps.paidAvailable)) {
+    throw new CourseError(403, deps.paidAvailable ? 'PRO_REQUIRED' : 'NOT_AVAILABLE', deps.paidAvailable ? COURSE_MESSAGES.proRequired : COURSE_MESSAGES.notAvailable, 'course.priceType');
+  }
   const publishedCount = await deps.courses.count('published');
   const allowed = canPublish(tier, publishedCount, false);
   if (!allowed.ok) throw new CourseError(403, allowed.code, allowed.error);

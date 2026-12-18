@@ -3,21 +3,25 @@
  * with search, category and level filters, sort, 12 per page and "Load more". Works logged out.
  * Course links go to the Course page (`?course=<slug>`) through `linkTo` (page-urls.ts three-source order);
  * the "Course page link" setting is the owner source until SP-2.
+ * Design: `classic` (Free, shared CourseCard grid), `list` and `spotlight` (Pro, CatalogDesigns.tsx);
+ * data, filters, states and "Load more" are the same for all three.
  * Start filters can come from the page query (`?q=&category=&level=`) so filtered links can be shared.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FC } from 'react';
 import type { CatalogResponse, CourseLevel, PublicCourseCard } from '../../../../lib/types.ts';
 import { isAbort, siteErrorMessage, siteRequest } from '../../../../site/api.ts';
-import { linkTo, queryParam, viewMode } from '../../../../site/location.ts';
+import { linkTo, queryParam, viewMode, type ViewMode } from '../../../../site/location.ts';
 import { CATALOG, CATALOG_SAMPLES, COMMON } from '../../../../site/strings.ts';
 import { CourseCard, CourseCardSkeleton, type CardOptions } from '../../../../site/ui/CourseCard.tsx';
 import { BookIcon, ChevronDownIcon, SearchIcon, SortIcon } from '../../../../site/ui/icons.tsx';
-import { Button, ErrorState, StateMessage } from '../../../../site/ui/parts.tsx';
+import { designProp, useDesign } from '../../../../site/ui/design.ts';
+import { Button, ErrorState, ProDesignNote, StateMessage } from '../../../../site/ui/parts.tsx';
 import { boolProp, colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
 import { defineWidget, type StringProps } from '../../../../site/ui/widget.ts';
 import uiStyles from '../../../../site/ui/ui.module.css';
 import { WidgetRoot } from '../../../../site/ui/WidgetRoot.tsx';
-import { CATALOG_DEFAULTS, CATALOG_PROPS, COLUMNS_MAX, COLUMNS_MIN, RADIUS_MAX, type CatalogProp } from './lms-catalog.config.ts';
+import { ListCard, ListSkeleton, SpotlightCard, SpotlightCardSkeleton, SpotlightHero, SpotlightHeroSkeleton } from './CatalogDesigns.tsx';
+import { CATALOG_DEFAULTS, CATALOG_DESIGNS, CATALOG_PROPS, COLUMNS_MAX, COLUMNS_MIN, RADIUS_MAX, type CatalogDesign, type CatalogProp } from './lms-catalog.config.ts';
 import styles from './lms-catalog.module.css';
 
 type Props = StringProps<CatalogProp>;
@@ -62,7 +66,47 @@ function sampleCards(): PublicCourseCard[] {
   }));
 }
 
+/** Loading placeholders shaped like the chosen design. */
+const LoadingCards: FC<{ design: CatalogDesign; columns: number }> = ({ design, columns }) => {
+  if (design === 'list') {
+    return (
+      <ul className={styles.list} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <li key={i}>
+            <ListSkeleton />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (design === 'spotlight') {
+    return (
+      <ul className={styles.spot} data-cols={columns} aria-hidden="true">
+        <li>
+          <SpotlightHeroSkeleton />
+        </li>
+        {Array.from({ length: columns === 1 ? 1 : columns }, (_, i) => (
+          <li key={i}>
+            <SpotlightCardSkeleton />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <ul className={uiStyles.cardGrid} data-cols={columns} aria-hidden="true">
+      {Array.from({ length: columns === 1 ? 2 : columns }, (_, i) => (
+        <li key={i}>
+          <CourseCardSkeleton />
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 const Catalog: FC<Props> = (props) => {
+  const chosenDesign = designProp(props.design, CATALOG_DESIGNS);
+  const { design, locked, pending } = useDesign(chosenDesign, CATALOG_DESIGNS);
   const columns = intProp(props.columns, COLUMNS_MIN, COLUMNS_MAX, CATALOG_DEFAULTS.columns);
   const options: CardOptions = {
     showPrice: boolProp(props.showPrice, CATALOG_DEFAULTS.showPrice),
@@ -83,7 +127,8 @@ const Catalog: FC<Props> = (props) => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const [moreError, setMoreError] = useState('');
-  const [inEditor, setInEditor] = useState(false);
+  const [mode, setMode] = useState<ViewMode>('Site');
+  const inEditor = mode === 'Editor';
   const [categories, setCategories] = useState<string[]>(() => (filters.category ? [filters.category] : []));
   const [reloadKey, setReloadKey] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
@@ -93,7 +138,7 @@ const Catalog: FC<Props> = (props) => {
   useEffect(() => {
     let live = true;
     void viewMode().then((mode) => {
-      if (live) setInEditor(mode === 'Editor');
+      if (live) setMode(mode);
     });
     return () => {
       live = false;
@@ -196,18 +241,15 @@ const Catalog: FC<Props> = (props) => {
     setFilters((f) => ({ ...f, q: '', category: '', level: '' }));
   };
 
+  const listClass = design === 'list' ? styles.list : design === 'spotlight' ? styles.spot : uiStyles.cardGrid;
+
   let body;
-  if (loading) {
+  if (loading || pending) {
+    // While the plan is still unknown, show the chosen layout's placeholders (no flash of Classic cards).
     body = (
       <div role="status" aria-live="polite">
         <span className="lms-sr-only">{COMMON.loading}</span>
-        <ul className={uiStyles.cardGrid} data-cols={columns} aria-hidden="true">
-          {Array.from({ length: columns === 1 ? 2 : columns }, (_, i) => (
-            <li key={i}>
-              <CourseCardSkeleton />
-            </li>
-          ))}
-        </ul>
+        <LoadingCards design={pending ? chosenDesign : design} columns={columns} />
       </div>
     );
   } else if (error && !inEditor) {
@@ -226,12 +268,21 @@ const Catalog: FC<Props> = (props) => {
     body = (
       <>
         {showSamples && <p className={styles.note}>{CATALOG.editorSampleNote}</p>}
-        <ul ref={listRef} className={uiStyles.cardGrid} data-cols={columns}>
-          {cards.map((card) => (
-            <li key={card.id}>
-              <CourseCard course={card} href={courseHref(card)} options={options} headingLevel="h2" badge={showSamples ? COMMON.sample : undefined} />
-            </li>
-          ))}
+        <ul ref={listRef} className={listClass} data-cols={columns}>
+          {cards.map((card, i) => {
+            const cardProps = { course: card, href: courseHref(card), options, badge: showSamples ? COMMON.sample : undefined };
+            return (
+              <li key={card.id}>
+                {design === 'list' ? (
+                  <ListCard {...cardProps} />
+                ) : design === 'spotlight' ? (
+                  i === 0 ? <SpotlightHero {...cardProps} /> : <SpotlightCard {...cardProps} />
+                ) : (
+                  <CourseCard {...cardProps} headingLevel="h2" />
+                )}
+              </li>
+            );
+          })}
         </ul>
         {hasMore && (
           <div className={styles.more}>
@@ -247,6 +298,7 @@ const Catalog: FC<Props> = (props) => {
 
   return (
     <WidgetRoot label={CATALOG.regionLabel} accent={accent} radius={radius} className={styles.root}>
+      {locked && mode !== 'Site' && <ProDesignNote />}
       <form className={styles.toolbar} role="search" onSubmit={(e) => e.preventDefault()}>
         <div className={`${styles.field} ${styles.search}`}>
           <label className="lms-sr-only" htmlFor={`${id}-q`}>{CATALOG.searchLabel}</label>

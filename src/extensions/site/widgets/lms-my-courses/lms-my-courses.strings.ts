@@ -43,15 +43,26 @@ export const MY_COURSES = {
   viewCertificate: 'View certificate',
   completedTag: 'Completed',
   progressLabel: (title: string) => `Progress in ${title}`,
+  // List and Dashboard designs
+  statTiles: {
+    inProgress: 'In progress',
+    completed: 'Completed',
+    total: 'Total courses',
+    average: 'Average progress',
+  },
+  continueEyebrow: 'Continue where you left off',
+  continueLabel: (title: string) => `Continue where you left off: ${title}`,
+  noOthers: 'No other courses in this list.',
   editorSampleNote: 'Sample courses: members see their own courses here on the live site.',
 } as const;
 
 /** Settings panel copy (Editor side panel). */
 export const MY_COURSES_PANEL = {
+  designs: 'Design',
   layout: 'Layout',
   columns: 'Columns',
   columnsHint: 'On narrow screens the widget uses fewer columns.',
-  design: 'Design',
+  design: 'Style',
   accent: 'Accent colour',
   radius: 'Corner radius',
   links: 'Links',

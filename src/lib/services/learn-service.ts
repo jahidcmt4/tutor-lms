@@ -35,7 +35,7 @@ import type {
 } from '../types.ts';
 import { memberSnapshot } from '../members-server.ts';
 import type { MemberSnapshot } from '../members-server.ts';
-import { StoreConflict, StoreNotFound } from '../store/collections.ts';
+import { StoreConflict, StoreNotFound, isStorageMissing } from '../store/collections.ts';
 import { createAttemptsStore } from '../store/attempts-store.ts';
 import type { AttemptsStore } from '../store/attempts-store.ts';
 import { createLessonsStore } from '../store/lessons-store.ts';
@@ -48,6 +48,7 @@ import { createEnrollmentsStore } from '../store/enrollments-store.ts';
 import type { EnrollmentsStore } from '../store/enrollments-store.ts';
 import { createSettingsStore } from '../store/settings-store.ts';
 import type { SettingsStore } from '../store/settings-store.ts';
+import { certificateHook, certificateIssueDeps } from './certificate-service.ts';
 
 /** Published courses read for one catalog answer (one query page). Filters and paging run in memory. */
 export const CATALOG_MAX = 500;
@@ -334,7 +335,7 @@ export interface LearnWriteDeps extends LearnDeps {
   hooks: LearnHooks;
 }
 
-/** Real stores, the elevated member lookup and the current hooks. */
+/** Real stores, the elevated member lookup and the current hooks (certificate: chunk 035). */
 export function learnWriteDeps(): LearnWriteDeps {
   return {
     ...learnDeps(),
@@ -344,7 +345,7 @@ export function learnWriteDeps(): LearnWriteDeps {
     quizzes: createQuizzesStore(),
     attempts: createAttemptsStore(),
     member: memberSnapshot,
-    hooks: NO_HOOKS,
+    hooks: { ...NO_HOOKS, certificate: certificateHook(certificateIssueDeps()) },
   };
 }
 
@@ -412,6 +413,24 @@ export async function enrollFree(deps: LearnWriteDeps, siteKey: string, memberId
     const count = await deps.enrollments.countByCourse(course._id);
     if (count >= settings.maxStudents) throw new LearnError(409, 'COURSE_FULL', 'This course is full');
   }
+  const { row, created } = await writeEnrollment(deps, siteKey, course, memberId, 'free', '');
+  return { enrollment: enrollmentView(course, row), created };
+}
+
+/**
+ * The one enrollment write (free enroll and paid orders): member snapshot → insert with the deterministic id
+ * (`insertIfMissing`, so a double click or a repeated order event finds the row and writes nothing) → only
+ * when created: `stats.students` + 1 and the automations hook. Throws `LearnError` when the stored row is not
+ * this member's.
+ */
+export async function writeEnrollment(
+  deps: LearnWriteDeps,
+  siteKey: string,
+  course: Course,
+  memberId: string,
+  source: 'free' | 'order',
+  orderId: string,
+): Promise<{ row: Enrollment; created: boolean }> {
   const snapshot = await deps.member(memberId);
   const { row, created } = await deps.enrollments.insertIfMissing({
     courseId: course._id,
@@ -420,8 +439,8 @@ export async function enrollFree(deps: LearnWriteDeps, siteKey: string, memberId
     memberEmail: snapshot.memberEmail,
     contactId: snapshot.contactId,
     status: 'active',
-    source: 'free',
-    orderId: '',
+    source,
+    orderId,
     completedItems: [],
     quizResults: {},
     progressPct: 0,
@@ -437,7 +456,7 @@ export async function enrollFree(deps: LearnWriteDeps, siteKey: string, memberId
     await bumpCourseStat(deps, course, 'students');
     await report(deps, 'enrolled', { siteKey, course, enrollment: row });
   }
-  return { enrollment: enrollmentView(course, row), created };
+  return { row, created };
 }
 
 // ---------- learn (ENR-02, SITE-03, PRG-04, §6.7) ----------
@@ -653,9 +672,21 @@ export function invalidStatus(error: ValidationError): number {
   return error.code === 'too_large' ? 413 : 400;
 }
 
+/** Site answer when the site has no CMS yet (WDE0110) or the app's collections are missing: visitors see a polite state. */
+export const SITE_NOT_READY = { status: 503, code: 'NOT_READY', message: 'Courses are not available yet' } as const;
+
+/** `SITE_NOT_READY` when the error means the app's storage is not on the site, else null. Logs a warning once per call. */
+export function siteNotReady(route: string, error: unknown): typeof SITE_NOT_READY | null {
+  if (!isStorageMissing(error)) return null;
+  console.warn(`[lms] ${route}: app storage missing (CMS not on the site?)`);
+  return SITE_NOT_READY;
+}
+
 /** Maps a thrown error to `{ status, code, message }` (safe text only; details go to the log). */
 export function learnFailure(route: string, error: unknown, fallbackCode: string): { status: number; code: string; message: string } {
   if (error instanceof LearnError) return { status: error.status, code: error.code, message: error.message };
+  const notReady = siteNotReady(route, error);
+  if (notReady) return notReady;
   if (error instanceof StoreNotFound) return { status: 404, code: 'NOT_FOUND', message: 'Course not found' };
   if (error instanceof StoreConflict) return { status: 409, code: 'CONFLICT', message: 'Something changed. Reload the page' };
   console.error(`[lms] ${route} failed`, error);

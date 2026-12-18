@@ -16,7 +16,7 @@ test('CRS-05 course settings defaults', () => {
   assert.deepEqual({ ...DEFAULT_COURSE_SETTINGS }, {
     completionMode: 'strict', // spec §7 default 7
     autoComplete: true,
-    certificate: false,
+    certificate: true, // owner decision 2026-12-18 (Pro gate is separate)
     enrollmentOpen: true,
     maxStudents: 0, // 0 = no limit
     durationOverrideMin: null,
@@ -61,7 +61,7 @@ test('normalize keeps stored values and does not reset other fields', () => {
   assert.equal(course.autoComplete, false);
   assert.equal(course.maxStudents, 25);
   assert.equal(course.enrollmentOpen, true);
-  assert.equal(course.certificate, false);
+  assert.equal(course.certificate, true); // default on since 2026-12-18
 
   const quiz = normalizeQuizSettings({ passPct: 50, order: 'random', showAnswers: false, attemptsAllowed: 0 });
   assert.equal(quiz.passPct, 50);

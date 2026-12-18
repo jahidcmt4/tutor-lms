@@ -44,7 +44,8 @@ export function courseCta(view: CourseViewResponse, memberLoggedIn: boolean): Ct
   }
   if (!course.enrollmentOpen) return { kind: 'paused', label: COURSE.paused };
   if (course.priceType === 'paid' && course.price > 0) {
-    // The Buy flow is chunk 033 (after SP-3); until then the button is shown disabled.
+    // Buy flow (chunk 033): `lms-course.buy.ts` startPurchase → Wix checkout. `available` = PAID_COURSES_AVAILABLE;
+    // the server still refuses when the site is not on Pro (403 NOT_SELLING). Visitors log in first (member only).
     return { kind: 'buy', label: COURSE.buy(priceText(course).now), available: PAID_COURSES_AVAILABLE };
   }
   if (!memberLoggedIn) return { kind: 'login', label: COURSE.login };

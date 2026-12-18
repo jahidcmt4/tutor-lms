@@ -50,15 +50,18 @@ export const StateMessage: FC<{ title: string; text?: string; error?: boolean; a
   );
 };
 
-/** Error with a "Try again" button. */
-export const ErrorState: FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
-  <StateMessage
-    error
-    title={COMMON.errorTitle}
-    text={message}
-    action={onRetry && <Button variant="secondary" onClick={onRetry}>{COMMON.retry}</Button>}
-  />
-);
+/** Error with a "Try again" button. The site has no CMS yet (`siteErrorMessage` → `COMMON.notReady`): a calm notice instead. */
+export const ErrorState: FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) =>
+  message === COMMON.notReady ? (
+    <StateMessage title={COMMON.notReady} text={COMMON.notReadyHint} />
+  ) : (
+    <StateMessage
+      error
+      title={COMMON.errorTitle}
+      text={message}
+      action={onRetry && <Button variant="secondary" onClick={onRetry}>{COMMON.retry}</Button>}
+    />
+  );
 
 /** Percent bar with the value as text (colour is never the only signal, NFR-05). */
 export const ProgressBar: FC<{ value: number; label: string }> = ({ value, label }) => {
@@ -81,3 +84,14 @@ export const RichHtml: FC<{ html: string; className?: string }> = ({ html, class
   }, [html]);
   return <div ref={ref} className={className} />;
 };
+
+/**
+ * Editor-only note when the owner picked a Pro design on a Free site (visitors see the Free design).
+ * Render it only when `useDesign(...).locked` and `viewMode() !== 'Site'`.
+ */
+export const ProDesignNote: FC = () => (
+  <p className={styles.proNote} role="note">
+    <span className={styles.proBadge}>PRO</span>
+    {COMMON.proDesignNote}
+  </p>
+);

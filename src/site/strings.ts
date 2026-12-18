@@ -11,6 +11,9 @@ export const COMMON = {
   offline: 'Could not reach the server. Check your connection, then try again',
   timeout: 'The server took too long to answer. Try again',
   unknown: 'Something went wrong. Try again',
+  /** The site has no CMS yet (server code `NOT_READY`): a calm state for visitors, no error colours. */
+  notReady: 'Courses are not available yet',
+  notReadyHint: 'Please check back soon.',
   free: 'Free',
   sample: 'Sample',
   levels: {
@@ -31,6 +34,7 @@ export const COMMON = {
     return rest === 0 ? `${h} h` : `${h} h ${rest} min`;
   },
   wasPrice: (price: string) => `Was ${price}`,
+  proDesignNote: 'This design is part of the Pro plan. Visitors see the Classic design until you upgrade.',
 } as const;
 
 export const CATALOG = {

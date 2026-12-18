@@ -179,3 +179,12 @@ export function readSiteUsage(siteKey: string, reader: UsageReader = readUsageFr
 export function readSiteInfo(siteKey: string, reader: PropertiesReader = readPropertiesFromWix, now: () => number = Date.now): Promise<SiteInfo | null> {
   return remembered(infoMemory, siteKey, INFO_TTL_MS, reader, toSiteInfo, 'site properties', now);
 }
+
+/** The site's payment currency code ('USD'), or '' when Wix did not answer. Never throws. Cached with the site info. */
+export async function siteCurrency(siteKey: string): Promise<string> {
+  try {
+    return (await readSiteInfo(siteKey))?.currency ?? '';
+  } catch {
+    return '';
+  }
+}

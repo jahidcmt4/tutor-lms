@@ -33,7 +33,7 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   pro: { publishedCourses: null },
 };
 
-export type Feature = 'paidCourses' | 'certificates' | 'studentExport' | 'allQuestionTypes' | 'freeEnrollment';
+export type Feature = 'paidCourses' | 'certificates' | 'studentExport' | 'allQuestionTypes' | 'freeEnrollment' | 'proDesigns';
 
 /** What the dashboard says about each feature. Lists show them in this order. */
 export const FEATURE_COPY: Record<Feature, { label: string; description: string }> = {
@@ -42,6 +42,7 @@ export const FEATURE_COPY: Record<Feature, { label: string; description: string 
   studentExport: { label: 'Student export', description: 'Download your students and their progress as a CSV file' },
   allQuestionTypes: { label: 'All question types', description: 'Use every question type and quiz setting' },
   freeEnrollment: { label: 'Free enrollment', description: 'Let site members enroll in free courses' },
+  proDesigns: { label: 'Extra widget designs', description: '2 more designs for every course page widget' },
 };
 
 export const FEATURES = Object.keys(FEATURE_COPY) as Feature[];
@@ -54,6 +55,7 @@ export const PLAN_FEATURES: Record<PlanTier, Record<Feature, boolean>> = {
     studentExport: false,
     allQuestionTypes: true,
     freeEnrollment: true,
+    proDesigns: false,
   },
   pro: {
     paidCourses: true,
@@ -61,6 +63,7 @@ export const PLAN_FEATURES: Record<PlanTier, Record<Feature, boolean>> = {
     studentExport: true,
     allQuestionTypes: true,
     freeEnrollment: true,
+    proDesigns: true,
   },
 };
 
@@ -83,6 +86,7 @@ export const PLAN_LINES: readonly PlanLine[] = [
   { label: 'Paid courses', text: (tier) => yesNo(PLAN_FEATURES[tier].paidCourses) },
   { label: 'Certificates', text: (tier) => yesNo(PLAN_FEATURES[tier].certificates) },
   { label: 'Student export', text: (tier) => yesNo(PLAN_FEATURES[tier].studentExport) },
+  { label: 'Widget designs', text: (tier) => (PLAN_FEATURES[tier].proDesigns ? '3 designs per widget' : '1 design per widget') },
 ];
 
 /**
@@ -107,9 +111,10 @@ export const DEV_TIER: PlanTier | null = 'pro';
 
 /**
  * Paid courses through Wix checkout (CRS-03, LMS-ADR-12). false = the "Paid" option is hidden and the server
- * refuses paid pricing on every plan. Chunk 033 sets it to true after spike SP-3 passes.
+ * refuses paid pricing on every plan. On (chunk 033, owner decision 2026-12-18): Pro sites sell courses through
+ * Wix eCommerce checkout. Turn it off again only together with a release.
  */
-export const PAID_COURSES_AVAILABLE = false;
+export const PAID_COURSES_AVAILABLE = true;
 
 /** Certificates as a server-made PDF (LMS-ADR-14). false = printable HTML certificate only, until spike SP-4 passes. */
 export const SERVER_PDF_AVAILABLE = false;

@@ -1,39 +1,26 @@
 # Pricing setup
 
-The app has two plans: **Free** and **Pro**. Limits and features are in one file, `src/lib/plan-config.ts`. Prices are only in the Wix Dev Center. The app never shows a price: the Plans tab shows what each plan includes, and Wix's pricing page shows the price.
-
-## 1. Create the plans
-
-1. Open Dev Center, choose the app, then **Monetization** (pricing plans)
-2. Use a freemium model: a free plan plus one paid plan
-3. Name the paid plan **Pro**. Choose the monthly price, the yearly price and the free trial (still open, spec question 4)
-4. Paste the lines below as each plan's feature list
-5. Save the pricing page
-
-The paid plan name must contain "pro" or "premium" (any case). The app matches the name Wix reports with a "contains" rule (`PACKAGE_MATCHERS` in `plan-config.ts`), so "Pro Yearly" works. A paid plan whose name matches nothing is treated as Free. If a paid test site still shows Free, open the app logs, find `matches no plan in PACKAGE_MATCHERS` and add the value it shows to `PACKAGE_MATCHERS`.
-
-**Free**
+The app has two plans: **Free** (Wix shows up to 4 benefits per plan)
 
 ```
 Up to 2 published courses
-Unlimited drafts, lessons and quizzes
-All question types and quiz settings
-Free enrollment
+Lessons, quizzes, all question types
+Progress tracking and quiz grading
+1 design for each course page
 ```
 
 **Pro**
 
 ```
-Unlimited published courses
-Everything in Free, plus
-Paid courses
-Certificates
-Student export (CSV)
+Unlimited courses
+Sell courses (online or offline pay)
+Certificates on completion
+3 designs per page, student CSV
 ```
 
-These match the Plans tab in the app. It reads `PLAN_LIMITS`, `PLAN_FEATURES`, `FEATURE_COPY` and `PLAN_LINES` in `plan-config.ts`. If you change that file, change the lists here and in the Dev Center too, then release.
+The full lists are in [LISTING.md](LISTING.md). They match the Plans tab, which reads `PLAN_LIMITS`, `PLAN_FEATURES`, `FEATURE_COPY` and `PLAN_LINES` in `plan-config.ts`. If you change that file, change the lists here and in the Dev Center too, then release.
 
-**Check before you submit:** list only features the released version has. Paid courses stay off until spike SP-3 passes (`PAID_COURSES_AVAILABLE = false`; the Plans tab says "Coming soon"). If the first release goes out before them, remove "Paid courses" from the Pro list in the Dev Center.
+Paid courses are on (`PAID_COURSES_AVAILABLE = true`, tested live 2026-12-18). Certificates are on for Pro (browser print to PDF).
 
 There is no watermark on any plan.
 
@@ -48,7 +35,7 @@ Dev Center > the app > Permissions: **Manage Your App** (`SCOPE.DC.MANAGE-YOUR-A
 ## 3. Test the plans
 
 1. Install the app on a test site. The header shows **Free plan**, and the Plans tab marks Free as the current plan
-2. On the Plans tab choose **Upgrade to Pro**. While the app is unpublished the total is $0 and you can pay with a [test card](https://developer.paypal.com/tools/sandbox/card-testing/). A plan with a free trial needs a real card, and Wix refunds it
+2. On the Plans tab choose **Upgrade to Pro**. While the app is unpublished the total is $0 and pay with a real card (you are charged $0). Test cards are refused on the Wix plan checkout. A plan with a free trial needs a real card, and Wix refunds it
 3. Go back to the dashboard tab. It checks the plan again and shows **Pro**
 4. Cancel the plan in **Billing & Payments**. The site stays on Pro until the paid period ends, then goes back to Free. Courses and settings stay saved
 

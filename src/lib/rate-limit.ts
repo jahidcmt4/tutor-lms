@@ -18,6 +18,8 @@ export const RATE_LIMITS = Object.freeze({
   /** Per site, not per member. */
   certificateVerify: { limit: 30, windowMs: 60_000 },
   checkout: { limit: 5, windowMs: 60_000 },
+  /** The course widget polls every 3 s for up to 30 s after checkout. */
+  checkoutConfirm: { limit: 30, windowMs: 60_000 },
 } satisfies Record<string, RatePreset>);
 
 export type RateLimitName = keyof typeof RATE_LIMITS;

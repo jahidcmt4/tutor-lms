@@ -1,5 +1,5 @@
 /**
- * LMS Catalog settings panel (Editor side panel, SITE-01): columns, what each card shows, accent colour,
+ * LMS Catalog settings panel (Editor side panel, SITE-01): design (Classic free; List and Spotlight Pro), columns, what each card shows, accent colour,
  * corner radius and the Course page link (SP-2 fallback). Values are saved as strings with
  * `widget.setProp('<kebab-name>', value)`; the widget parses them with `src/site/ui/props.ts`.
  *
@@ -13,10 +13,24 @@ import { inputs, widget } from '@wix/editor';
 import { FillPreview, FormField, Input, SegmentedToggle, SidePanel, Slider, ToggleSwitch, WixDesignSystemProvider } from '@wix/design-system';
 import '@wix/design-system/styles.global.css';
 import { CATALOG_PANEL } from '../../../../site/strings.ts';
+import { designProp } from '../../../../site/ui/design.ts';
+import { DesignPicker } from '../../../../site/ui/DesignPicker.tsx';
 import { boolProp, colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
-import { attr, CATALOG_DEFAULTS, COLUMNS_MAX, COLUMNS_MIN, RADIUS_MAX, type CatalogProp } from './lms-catalog.config.ts';
+import {
+  attr,
+  CATALOG_DEFAULTS,
+  CATALOG_DESIGN_CHOICES,
+  CATALOG_DESIGNS,
+  COLUMNS_MAX,
+  COLUMNS_MIN,
+  RADIUS_MAX,
+  type CatalogDesign,
+  type CatalogProp,
+} from './lms-catalog.config.ts';
+import { CATALOG_PANEL_EXTRA } from './lms-catalog.design-strings.ts';
 
 interface Values {
+  design: CatalogDesign;
   columns: number;
   showPrice: boolean;
   showLevel: boolean;
@@ -57,7 +71,8 @@ const Panel: FC = () => {
   useEffect(() => {
     let live = true;
     void (async () => {
-      const [columns, showPrice, showLevel, showDuration, showSummary, accentColor, cornerRadius, coursePageUrl] = await Promise.all([
+      const [design, columns, showPrice, showLevel, showDuration, showSummary, accentColor, cornerRadius, coursePageUrl] = await Promise.all([
+        read('design'),
         read('columns'),
         read('showPrice'),
         read('showLevel'),
@@ -70,6 +85,7 @@ const Panel: FC = () => {
       if (!live) return;
       const page = pathProp(coursePageUrl);
       setValues({
+        design: designProp(design, CATALOG_DESIGNS),
         columns: intProp(columns, COLUMNS_MIN, COLUMNS_MAX, CATALOG_DEFAULTS.columns),
         showPrice: boolProp(showPrice, CATALOG_DEFAULTS.showPrice),
         showLevel: boolProp(showLevel, CATALOG_DEFAULTS.showLevel),
@@ -104,6 +120,9 @@ const Panel: FC = () => {
     <WixDesignSystemProvider>
       <SidePanel width="300" height="100vh">
         <SidePanel.Content noPadding stretchVertically>
+          <SidePanel.Field>
+            <DesignPicker choices={CATALOG_DESIGN_CHOICES} value={values.design} onChange={(id) => update('design', id)} />
+          </SidePanel.Field>
           <SidePanel.Section title={CATALOG_PANEL.layout}>
             <SidePanel.Field>
               <FormField label={CATALOG_PANEL.columns} infoContent={CATALOG_PANEL.columnsHint}>
@@ -129,7 +148,7 @@ const Panel: FC = () => {
               </SidePanel.Field>
             ))}
           </SidePanel.Section>
-          <SidePanel.Section title={CATALOG_PANEL.design}>
+          <SidePanel.Section title={CATALOG_PANEL_EXTRA.colors}>
             <SidePanel.Field>
               <FormField label={CATALOG_PANEL.accent} labelPlacement="left" stretchContent={false}>
                 <FillPreview

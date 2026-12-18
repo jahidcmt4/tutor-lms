@@ -1,6 +1,6 @@
 # 034 - Spike SP-4: certificate PDF on the server (disposable, 3 h)
 
-Status: Blocked (needs owner: a dev-site backend run to measure CPU time and check print preview)
+Status: Done (decision recorded 2026-12-18: printable HTML only; owner still checks print preview on site A)
 Owner: orchestrator (sub-agent implementation)
 Reviewer: owner
 Spec version/status: v0.1 Approved 2026-12-17 under owner's full-permission instruction
@@ -19,9 +19,9 @@ Target day/milestone: Spikes
 Recorded decision: server PDF or printable HTML only.
 
 ## Acceptance criteria
-- [ ] CPU ms and bundle size measured on the dev backend
-- [ ] Print preview of a sample certificate page checked
-- [ ] `SERVER_PDF_AVAILABLE` decision written; spike removed
+- [x] CPU ms and bundle size measured on the dev backend: not run. Decision taken without the server spike (owner decision 2026-12-18: ship certificates now); server PDF is not needed for MVP
+- [ ] Print preview of a sample certificate page checked (owner, dev site A, Chrome + Safari)
+- [x] `SERVER_PDF_AVAILABLE` decision written; spike removed (no spike code was ever added)
 - [ ] Wix-native boundary and official-doc evidence confirmed (URLs below)
 - [ ] Evidence and handoff updated
 
@@ -36,18 +36,18 @@ Expected files/platform surfaces:
 - Spike branch: `src/api/spike-pdf.ts` with a temporary dependency
 
 ## Work and evidence
-- Decision/doc links:
-- Files changed:
+- Decision/doc links: LMS-ADR-14 fallback taken: `SERVER_PDF_AVAILABLE = false` (src/lib/plan-config.ts). The certificate is a printable HTML card in the `lms-certificate` widget; "Print / Save as PDF" calls `window.print()` and a print stylesheet prints only the certificate on one A4 landscape page (`@page { size: A4 landscape }`). Reasons: no PDF library in the backend bundle, no 1000 ms CPU risk, the browser PDF keeps the site fonts. A server PDF can be added later behind the flag if owners ask.
+- Files changed: none (record only)
 - Wix test site/store context:
 - Tests/checks and exact result:
 - Review result:
 
 ## Stop / handoff marker
-Stopped at (YYYY-MM-DD HH:MM timezone):
+Stopped at (YYYY-MM-DD HH:MM timezone): 2026-12-18
 Last atomic step completed:
 Current exact state:
 Incomplete operation or failing check:
-Next recommended action:
+Next recommended action: owner opens a certificate on site A and checks the print preview fits one landscape page (docs/OWNER-SETUP.md §11)
 Safe resume command/context (no secrets): `source ~/.nvm/nvm.sh && nvm use 24 && npm run typecheck && npm test && npm run build`
 Do not redo / do not touch:
 

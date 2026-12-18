@@ -1,5 +1,5 @@
 /**
- * LMS My Courses settings panel (Editor side panel, SITE-04): columns, accent colour, corner radius and
+ * LMS My Courses settings panel (Editor side panel, SITE-04): design (Classic / List / Dashboard), columns, accent colour, corner radius and
  * the Courses / Course / Learn page links (SP-2 fallback). Values are saved as strings with
  * `widget.setProp('<kebab-name>', value)`; the widget parses them with `src/site/ui/props.ts`.
  *
@@ -13,11 +13,24 @@ import { inputs, widget } from '@wix/editor';
 import { FillPreview, FormField, Input, SegmentedToggle, SidePanel, Slider, WixDesignSystemProvider } from '@wix/design-system';
 import '@wix/design-system/styles.global.css';
 import { PAGE_SLUGS } from '../../../../lib/page-urls.ts';
+import { designProp } from '../../../../site/ui/design.ts';
+import { DesignPicker } from '../../../../site/ui/DesignPicker.tsx';
 import { colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
-import { attr, COLUMNS_MAX, COLUMNS_MIN, MY_COURSES_DEFAULTS, RADIUS_MAX, type MyCoursesProp } from './lms-my-courses.config.ts';
+import {
+  attr,
+  COLUMNS_MAX,
+  COLUMNS_MIN,
+  MY_COURSES_DEFAULTS,
+  MY_COURSES_DESIGN_CHOICES,
+  MY_COURSES_DESIGNS,
+  RADIUS_MAX,
+  type MyCoursesDesign,
+  type MyCoursesProp,
+} from './lms-my-courses.config.ts';
 import { MY_COURSES_PANEL } from './lms-my-courses.strings.ts';
 
 interface Values {
+  design: MyCoursesDesign;
   columns: number;
   accentColor: string;
   cornerRadius: number;
@@ -73,7 +86,8 @@ const Panel: FC = () => {
   useEffect(() => {
     let live = true;
     void (async () => {
-      const [columns, accentColor, cornerRadius, coursesPageUrl, coursePageUrl, learnPageUrl] = await Promise.all([
+      const [design, columns, accentColor, cornerRadius, coursesPageUrl, coursePageUrl, learnPageUrl] = await Promise.all([
+        read('design'),
         read('columns'),
         read('accentColor'),
         read('cornerRadius'),
@@ -83,6 +97,7 @@ const Panel: FC = () => {
       ]);
       if (!live) return;
       setValues({
+        design: designProp(design, MY_COURSES_DESIGNS),
         columns: intProp(columns, COLUMNS_MIN, COLUMNS_MAX, MY_COURSES_DEFAULTS.columns),
         accentColor: colorProp(accentColor, MY_COURSES_DEFAULTS.accentColor),
         cornerRadius: intProp(cornerRadius, 0, RADIUS_MAX, MY_COURSES_DEFAULTS.cornerRadius),
@@ -105,6 +120,11 @@ const Panel: FC = () => {
     <WixDesignSystemProvider>
       <SidePanel width="300" height="100vh">
         <SidePanel.Content noPadding stretchVertically>
+          <SidePanel.Section title={MY_COURSES_PANEL.designs}>
+            <SidePanel.Field>
+              <DesignPicker choices={MY_COURSES_DESIGN_CHOICES} value={values.design} onChange={(id) => update('design', id)} />
+            </SidePanel.Field>
+          </SidePanel.Section>
           <SidePanel.Section title={MY_COURSES_PANEL.layout}>
             <SidePanel.Field>
               <FormField label={MY_COURSES_PANEL.columns} infoContent={MY_COURSES_PANEL.columnsHint}>

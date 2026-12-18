@@ -1,5 +1,5 @@
 /**
- * LMS Player settings panel (Editor side panel, SITE-03): accent colour, corner radius and the page links
+ * LMS Player settings panel (Editor side panel, SITE-03): design (Classic Free; Focus, Cinema Pro), accent colour, corner radius and the page links
  * the player uses (Course, Courses, Certificate; SP-2 fallback). Values are saved as strings with
  * `widget.setProp('<kebab-name>', value)`; the widget parses them with `src/site/ui/props.ts`.
  *
@@ -12,13 +12,16 @@ import { useEffect, useState, type FC } from 'react';
 import { inputs, widget } from '@wix/editor';
 import { FillPreview, FormField, Input, SidePanel, Slider, WixDesignSystemProvider } from '@wix/design-system';
 import '@wix/design-system/styles.global.css';
+import { DesignPicker } from '../../../../site/ui/DesignPicker.tsx';
+import { designProp } from '../../../../site/ui/design.ts';
 import { colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
-import { attr, PLAYER_DEFAULTS, RADIUS_MAX, type PlayerProp } from './lms-player.config.ts';
+import { attr, PLAYER_DEFAULTS, PLAYER_DESIGN_CHOICES, PLAYER_DESIGNS, RADIUS_MAX, type PlayerDesign, type PlayerProp } from './lms-player.config.ts';
 import { PLAYER_PANEL } from './lms-player.strings.ts';
 
 type PathKey = 'coursePageUrl' | 'coursesPageUrl' | 'certificatePageUrl';
 
 interface Values {
+  design: PlayerDesign;
   accentColor: string;
   cornerRadius: number;
   coursePageUrl: string;
@@ -84,7 +87,8 @@ const Panel: FC = () => {
   useEffect(() => {
     let live = true;
     void (async () => {
-      const [accentColor, cornerRadius, coursePageUrl, coursesPageUrl, certificatePageUrl] = await Promise.all([
+      const [design, accentColor, cornerRadius, coursePageUrl, coursesPageUrl, certificatePageUrl] = await Promise.all([
+        read('design'),
         read('accentColor'),
         read('cornerRadius'),
         read('coursePageUrl'),
@@ -93,6 +97,7 @@ const Panel: FC = () => {
       ]);
       if (!live) return;
       setValues({
+        design: designProp(design, PLAYER_DESIGNS),
         accentColor: colorProp(accentColor, PLAYER_DEFAULTS.accentColor),
         cornerRadius: intProp(cornerRadius, 0, RADIUS_MAX, PLAYER_DEFAULTS.cornerRadius),
         coursePageUrl: pathProp(coursePageUrl),
@@ -115,6 +120,11 @@ const Panel: FC = () => {
       <SidePanel width="300" height="100vh">
         <SidePanel.Content noPadding stretchVertically>
           <SidePanel.Section title={PLAYER_PANEL.design}>
+            <SidePanel.Field>
+              <DesignPicker choices={PLAYER_DESIGN_CHOICES} value={values.design} onChange={(id) => update('design', id)} />
+            </SidePanel.Field>
+          </SidePanel.Section>
+          <SidePanel.Section title={PLAYER_PANEL.style}>
             <SidePanel.Field>
               <FormField label={PLAYER_PANEL.accent} labelPlacement="left" stretchContent={false}>
                 <FillPreview

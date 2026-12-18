@@ -9,17 +9,21 @@ import type {
   CompletionMode,
   CourseSettings,
   PageKey,
+  AwaitingPayment,
+  PendingCheckout,
   PlanTierName,
   QuestionOrder,
   QuizSettings,
   Settings,
   State,
+  UnmatchedOrder,
+  UnmatchedReason,
 } from './types.ts';
 
 export const DEFAULT_COURSE_SETTINGS: Readonly<CourseSettings> = Object.freeze({
   completionMode: 'strict',
   autoComplete: true,
-  certificate: false,
+  certificate: true, // owner 2026-12-18: on by default; only Pro sites issue (certificateEligible)
   enrollmentOpen: true,
   maxStudents: 0,
   durationOverrideMin: null,
@@ -56,6 +60,9 @@ export const DEFAULT_STATE: Readonly<State> = Object.freeze({
   onboarding: { widgetSeenAt: null, dismissed: false },
   processedEvents: [],
   lastAutomationsError: null,
+  pendingCheckouts: [],
+  unmatchedOrders: [],
+  awaitingPayment: [],
 });
 
 // ---------- helpers ----------
@@ -144,6 +151,53 @@ export function normalizeSettings(value: unknown): Settings {
 }
 
 export const PROCESSED_EVENTS_MAX = 200;
+/** Carts kept in `state.pendingCheckouts` (oldest dropped first). */
+export const PENDING_CHECKOUTS_MAX = 100;
+/** Orders kept in `state.unmatchedOrders` (oldest dropped first). */
+export const UNMATCHED_ORDERS_MAX = 50;
+/** Orders kept in `state.awaitingPayment` (oldest dropped first). */
+export const AWAITING_PAYMENT_MAX = 100;
+const UNMATCHED_REASONS: readonly UnmatchedReason[] = ['no_member', 'course_missing', 'not_paid', 'enroll_failed'];
+
+function pendingList(value: unknown): PendingCheckout[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .map((p) => ({ cartId: str(p.cartId, ''), courseId: str(p.courseId, ''), memberId: str(p.memberId, ''), at: str(p.at, '') }))
+    .filter((p) => p.cartId && p.courseId && p.memberId)
+    .slice(-PENDING_CHECKOUTS_MAX);
+}
+
+function unmatchedList(value: unknown): UnmatchedOrder[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .map((o) => ({
+      orderId: str(o.orderId, ''),
+      orderNumber: str(o.orderNumber, ''),
+      courseId: str(o.courseId, ''),
+      reason: oneOf(o.reason, UNMATCHED_REASONS, 'enroll_failed'),
+      at: str(o.at, ''),
+    }))
+    .filter((o) => o.orderId)
+    .slice(-UNMATCHED_ORDERS_MAX);
+}
+
+function awaitingList(value: unknown): AwaitingPayment[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .map((o) => ({
+      orderId: str(o.orderId, ''),
+      orderNumber: str(o.orderNumber, ''),
+      checkoutId: str(o.checkoutId, ''),
+      courseId: str(o.courseId, ''),
+      memberId: str(o.memberId, ''),
+      at: str(o.at, ''),
+    }))
+    .filter((o) => o.orderId && o.courseId && o.memberId)
+    .slice(-AWAITING_PAYMENT_MAX);
+}
 
 export function normalizeState(value: unknown): State {
   const v = isObject(value) ? value : {};
@@ -164,5 +218,8 @@ export function normalizeState(value: unknown): State {
       ? v.processedEvents.filter((x): x is string => typeof x === 'string').slice(-PROCESSED_EVENTS_MAX)
       : [],
     lastAutomationsError: err,
+    pendingCheckouts: pendingList(v.pendingCheckouts),
+    unmatchedOrders: unmatchedList(v.unmatchedOrders),
+    awaitingPayment: awaitingList(v.awaitingPayment),
   };
 }

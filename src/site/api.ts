@@ -28,6 +28,7 @@ export class SiteApiError extends Error {
 
 /** Text to show for any error thrown by `siteRequest`. */
 export function siteErrorMessage(error: unknown): string {
+  if (error instanceof SiteApiError && error.code === 'NOT_READY') return COMMON.notReady;
   return error instanceof SiteApiError ? error.message : COMMON.unknown;
 }
 

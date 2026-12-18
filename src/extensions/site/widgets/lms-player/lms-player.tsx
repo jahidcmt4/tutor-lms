@@ -10,6 +10,7 @@
  * Quiz items render `QuizSlot` (quiz player, chunk 027). Passed marks come from `enrollment.passedQuizzes`
  * on load, then from quiz results in this session.
  * Switching items does not rewrite the page URL (no router calls before SP-2); sidebar links carry the URL.
+ * Design (`design` prop): Classic (Free), Focus and Cinema (Pro, `useDesign`); layouts in PlayerLayout.tsx.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
 import type { CourseViewResponse, LearnLessonResponse, LearnQuizResponse, LearnResponse, OutlineTopic, ProgressResponse } from '../../../../lib/types.ts';
@@ -17,18 +18,19 @@ import { isAbort, SiteApiError, siteErrorMessage, siteRequest } from '../../../.
 import { linkTo, queryParam, viewMode } from '../../../../site/location.ts';
 import { loggedIn, onLogin, onLogout } from '../../../../site/member.ts';
 import { COMMON } from '../../../../site/strings.ts';
-import { ArrowRightIcon, ClockIcon } from '../../../../site/ui/icons.tsx';
-import { Button, ErrorState, RichHtml, Spinner, StateMessage } from '../../../../site/ui/parts.tsx';
+import { ClockIcon } from '../../../../site/ui/icons.tsx';
+import { designProp, useDesign } from '../../../../site/ui/design.ts';
+import { Button, ErrorState, ProDesignNote, RichHtml, Spinner, StateMessage } from '../../../../site/ui/parts.tsx';
 import { colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
 import ui from '../../../../site/ui/ui.module.css';
 import { defineWidget, type StringProps } from '../../../../site/ui/widget.ts';
 import { WidgetRoot } from '../../../../site/ui/WidgetRoot.tsx';
 import { canCompleteCourse, flatItems, neighbours, passedFromView, quizPassed, startItemId } from './lms-player.logic.ts';
-import { PLAYER_DEFAULTS, PLAYER_PROPS, RADIUS_MAX, type PlayerProp } from './lms-player.config.ts';
+import { PLAYER_DEFAULTS, PLAYER_DESIGNS, PLAYER_PROPS, RADIUS_MAX, type PlayerDesign, type PlayerProp } from './lms-player.config.ts';
 import { PLAYER, PLAYER_SAMPLE } from './lms-player.strings.ts';
 import { QuizSlot } from './QuizSlot.tsx';
-import { ArrowLeftIcon, CheckIcon, HelpIcon, PlayIcon, TrophyIcon } from './player-icons.tsx';
-import { Sidebar } from './Sidebar.tsx';
+import { CheckIcon, HelpIcon, PlayIcon, TrophyIcon } from './player-icons.tsx';
+import { designRootClass, PlayerShell, type NavInfo } from './PlayerLayout.tsx';
 import { VideoPlayer } from './VideoPlayer.tsx';
 import styles from './lms-player.module.css';
 
@@ -69,33 +71,6 @@ const DoneChip: FC<{ label: string; status?: boolean }> = ({ label, status }) =>
   </p>
 );
 
-/** Top of the main area: course title, "3 of 8 · 40%", a slim bar and compact previous / next buttons. */
-const TopBar: FC<{
-  courseTitle: string;
-  position: number | null;
-  total: number;
-  pct: number | null;
-  onPrev: (() => void) | null;
-  onNext: (() => void) | null;
-  // onPrev/onNext kept for callers; the only Previous/Next buttons are the ones under the lesson.
-}> = ({ courseTitle, position, total, pct }) => {
-  const fill = pct !== null ? pct : position !== null && total > 0 ? (position / total) * 100 : null;
-  const line = position !== null ? PLAYER.progressLine(position, total, pct) : pct !== null ? PLAYER.progressText(pct) : '';
-  return (
-    <div className={styles.topbar}>
-      <div className={styles.topbarInfo}>
-        <p className={styles.topbarCourse}>{courseTitle}</p>
-        {line && <p className={styles.topbarLine}>{line}</p>}
-        {fill !== null && (
-          <div className={styles.topbarTrack} aria-hidden="true">
-            <div className={styles.topbarFill} style={{ width: `${Math.min(100, Math.max(0, Math.round(fill)))}%` }} />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
 const KindChip: FC<{ kind: 'lesson' | 'quiz'; durationMin?: number }> = ({ kind, durationMin = 0 }) => (
   <div className={styles.itemEyebrow}>
     <span className={styles.kindChip} data-kind={kind}>
@@ -123,6 +98,18 @@ function sampleOutline(): OutlineTopic[] {
 const Player: FC<Props> = (props) => {
   const accent = colorProp(props.accentColor, PLAYER_DEFAULTS.accentColor);
   const radius = intProp(props.cornerRadius, 0, RADIUS_MAX, PLAYER_DEFAULTS.cornerRadius);
+  const { design, locked } = useDesign(designProp(props.design, PLAYER_DESIGNS), PLAYER_DESIGNS);
+  const [inSite, setInSite] = useState(true);
+  useEffect(() => {
+    if (!locked) return;
+    let live = true;
+    void viewMode().then((mode) => {
+      if (live) setInSite(mode === 'Site');
+    });
+    return () => {
+      live = false;
+    };
+  }, [locked]);
   const owner = useMemo(
     () => ({ course: pathProp(props.coursePageUrl), courses: pathProp(props.coursesPageUrl), certificate: pathProp(props.certificatePageUrl), learn: '' }),
     [props.coursePageUrl, props.coursesPageUrl, props.certificatePageUrl],
@@ -271,7 +258,8 @@ const Player: FC<Props> = (props) => {
   // ---------- non-ready states ----------
 
   const frame = (body: ReactNode) => (
-    <WidgetRoot label={PLAYER.regionLabel} accent={accent} radius={radius} className={styles.root}>
+    <WidgetRoot label={PLAYER.regionLabel} accent={accent} radius={radius} className={designRootClass(design)}>
+      {locked && !inSite && <ProDesignNote />}
       {body}
     </WidgetRoot>
   );
@@ -290,7 +278,7 @@ const Player: FC<Props> = (props) => {
     case 'error':
       return frame(<ErrorState message={phase.message} onRetry={() => setReloadKey((k) => k + 1)} />);
     case 'editor':
-      return frame(<EditorSample sidebarOpen={sidebarOpen} onToggle={() => setSidebarOpen((o) => !o)} />);
+      return frame(<EditorSample design={design} sidebarOpen={sidebarOpen} onToggle={() => setSidebarOpen((o) => !o)} />);
     case 'ready':
       break;
   }
@@ -389,67 +377,50 @@ const Player: FC<Props> = (props) => {
     );
   }
 
+  const last = items[items.length - 1]!;
+  const nav: NavInfo = finished
+    ? { prev: { label: PLAYER.previous, title: last.title, onClick: () => select(last.id) }, next: null }
+    : {
+        prev: prev ? { label: PLAYER.previous, title: prev.title, onClick: () => select(prev.id) } : null,
+        next: next
+          ? { label: PLAYER.nextItem(next.kind), title: next.title, onClick: () => select(next.id) }
+          : { label: PLAYER.finish, title: PLAYER.finishCardTitle, onClick: showFinish },
+      };
+
   return frame(
     <>
       {preview && <p className={styles.note}>{PLAYER.previewNote}</p>}
-      <div className={styles.layout}>
-        <Sidebar
-          courseTitle={course.title}
-          outline={outline}
-          currentId={finished ? '' : currentId}
-          completed={completed}
-          passed={passed}
-          progressPct={progress ? progress.pct : null}
-          open={sidebarOpen}
-          onToggle={() => setSidebarOpen((o) => !o)}
-          hrefFor={itemHref}
-          onSelect={select}
-          footer={completeBlock}
-        />
-        <div className={styles.main}>
-          <TopBar
-            courseTitle={course.title}
-            position={!finished && current ? current.index + 1 : null}
-            total={items.length}
-            pct={progress ? Math.round(progress.pct) : null}
-            onPrev={finished ? () => select(items[items.length - 1]!.id) : prev ? () => select(prev.id) : null}
-            onNext={finished ? null : next ? () => select(next.id) : showFinish}
-          />
-          {main}
-          {actionError && (
+      <PlayerShell
+        design={design}
+        sidebar={{
+          courseTitle: course.title,
+          outline,
+          currentId: finished ? '' : currentId,
+          completed,
+          passed,
+          progressPct: progress ? progress.pct : null,
+          open: sidebarOpen,
+          onToggle: () => setSidebarOpen((o) => !o),
+          hrefFor: itemHref,
+          onSelect: select,
+          footer: completeBlock,
+        }}
+        bar={{
+          courseTitle: course.title,
+          position: !finished && current ? current.index + 1 : null,
+          total: items.length,
+          pct: progress ? Math.round(progress.pct) : null,
+        }}
+        main={main}
+        after={
+          actionError && (
             <p className={styles.actionError} role="alert">
               {actionError}
             </p>
-          )}
-          <div className={styles.nav}>
-            {finished ? (
-              <Button variant="secondary" onClick={() => select(items[items.length - 1]!.id)}>
-                <ArrowLeftIcon size={18} />
-                {PLAYER.previous}
-              </Button>
-            ) : prev ? (
-              <Button variant="secondary" onClick={() => select(prev.id)}>
-                <ArrowLeftIcon size={18} />
-                {PLAYER.previous}
-              </Button>
-            ) : (
-              <span />
-            )}
-            {!finished &&
-              (next ? (
-                <Button className={styles.nextButton} onClick={() => select(next.id)}>
-                  {PLAYER.nextItem(next.kind)}
-                  <ArrowRightIcon size={18} />
-                </Button>
-              ) : (
-                <Button className={styles.nextButton} onClick={showFinish}>
-                  {PLAYER.finish}
-                  <ArrowRightIcon size={18} />
-                </Button>
-              ))}
-          </div>
-        </div>
-      </div>
+          )
+        }
+        nav={nav}
+      />
     </>,
   );
 };
@@ -474,28 +445,31 @@ const LessonBody: FC<{ data: LearnLessonResponse; done: boolean; preview: boolea
 );
 
 /** Editor preview without a course: static sample text, no request. */
-const EditorSample: FC<{ sidebarOpen: boolean; onToggle: () => void }> = ({ sidebarOpen, onToggle }) => {
+const EditorSample: FC<{ design: PlayerDesign; sidebarOpen: boolean; onToggle: () => void }> = ({ design, sidebarOpen, onToggle }) => {
   const outline = useMemo(sampleOutline, []);
   const first = outline[0]!.items[0]!.id;
+  const second = outline[0]!.items[1]!;
   const done = useMemo(() => new Set([first]), [first]);
+  const total = outline.reduce((n, t) => n + t.items.length, 0);
   return (
     <>
       <p className={styles.note}>{PLAYER.editorNote}</p>
-      <div className={styles.layout}>
-        <Sidebar
-          courseTitle={PLAYER_SAMPLE.courseTitle}
-          outline={outline}
-          currentId={first}
-          completed={done}
-          passed={new Set()}
-          progressPct={PLAYER_SAMPLE.progressPct}
-          open={sidebarOpen}
-          onToggle={onToggle}
-          hrefFor={() => '#'}
-          onSelect={() => {}}
-        />
-        <div className={styles.main}>
-          <TopBar courseTitle={PLAYER_SAMPLE.courseTitle} position={1} total={5} pct={PLAYER_SAMPLE.progressPct} onPrev={null} onNext={() => {}} />
+      <PlayerShell
+        design={design}
+        sidebar={{
+          courseTitle: PLAYER_SAMPLE.courseTitle,
+          outline,
+          currentId: first,
+          completed: done,
+          passed: new Set(),
+          progressPct: PLAYER_SAMPLE.progressPct,
+          open: sidebarOpen,
+          onToggle,
+          hrefFor: () => '#',
+          onSelect: () => {},
+        }}
+        bar={{ courseTitle: PLAYER_SAMPLE.courseTitle, position: 1, total, pct: PLAYER_SAMPLE.progressPct }}
+        main={
           <article className={styles.itemView}>
             <header className={styles.itemHeader}>
               <KindChip kind="lesson" durationMin={8} />
@@ -513,15 +487,9 @@ const EditorSample: FC<{ sidebarOpen: boolean; onToggle: () => void }> = ({ side
               <DoneChip label={PLAYER.lessonDone} />
             </div>
           </article>
-          <div className={styles.nav}>
-            <span />
-            <Button className={styles.nextButton}>
-              {PLAYER.nextItem('lesson')}
-              <ArrowRightIcon size={18} />
-            </Button>
-          </div>
-        </div>
-      </div>
+        }
+        nav={{ prev: null, next: { label: PLAYER.nextItem(second.kind), title: second.title, onClick: () => {} } }}
+      />
     </>
   );
 };

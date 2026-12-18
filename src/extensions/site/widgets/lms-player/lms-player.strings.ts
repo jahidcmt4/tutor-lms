@@ -50,6 +50,13 @@ export const PLAYER = {
   editorNote: 'Sample course: the real course shows here on the live site, opened from the course page',
   videoTitle: (title: string) => `Video: ${title}`,
   videoUnavailable: 'This video cannot be played',
+  // Focus and Cinema designs
+  contents: 'Contents',
+  closeContents: 'Close course contents',
+  previousCard: 'Previous',
+  finishCard: 'Finish',
+  finishCardTitle: 'Course summary',
+  ringLabel: (pct: number) => `${pct}% of the course complete`,
   // Quiz intro (also used by the quiz player)
   quizQuestions: (n: number) => (n === 1 ? '1 question' : `${n} questions`),
   quizAttemptsLeft: (n: number) => (n === 1 ? '1 attempt left' : `${n} attempts left`),
@@ -137,6 +144,13 @@ export const QUIZ = {
 
 export const PLAYER_PANEL = {
   design: 'Design',
+  style: 'Style',
+  designClassic: 'Classic',
+  designClassicHint: 'Curriculum sidebar next to the lesson',
+  designFocus: 'Focus',
+  designFocusHint: 'Distraction-free reading, contents in a drawer',
+  designCinema: 'Cinema',
+  designCinemaHint: 'Dark theatre look with a curriculum panel',
   accent: 'Accent colour',
   radius: 'Corner radius',
   links: 'Links',

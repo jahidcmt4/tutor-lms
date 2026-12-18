@@ -2,8 +2,11 @@
  * Curriculum sidebar (SITE-03): course title, progress bar, topics with their items and done / passed
  * marks (passed quizzes come from `enrollment.passedQuizzes` on load, chunk 027). Items are real links (`?course=&item=`) so they open in a new tab too; a plain click switches the
  * item in place. Under 720 px wide the list collapses behind a "Show course content" toggle.
+ * Variants (player design): `classic` as above; `drawer` (Focus design, inside the Contents drawer: no
+ * toggle, list always shown, no heading since the drawer has one); `cinema` (dark panel with a progress
+ * ring, list always shown).
  */
-import { useId, type FC, type MouseEvent, type ReactNode } from 'react';
+import { useId, type CSSProperties, type FC, type MouseEvent, type ReactNode } from 'react';
 import type { OutlineTopic } from '../../../../lib/types.ts';
 import { COMMON } from '../../../../site/strings.ts';
 import { ChevronDownIcon } from '../../../../site/ui/icons.tsx';
@@ -26,10 +29,46 @@ export interface SidebarProps {
   onSelect: (itemId: string) => void;
   /** Extra content under the progress bar (status, "Complete course"). */
   footer?: ReactNode;
+  variant?: 'classic' | 'drawer' | 'cinema';
 }
 
-export const Sidebar: FC<SidebarProps> = ({ courseTitle, outline, currentId, completed, passed, progressPct, open, onToggle, hrefFor, onSelect, footer }) => {
+/** Circular course progress (Cinema): percent in the middle, read as a progressbar. */
+const ProgressRing: FC<{ value: number }> = ({ value }) => {
+  const pct = Math.min(100, Math.max(0, Math.round(value)));
+  return (
+    <div
+      className={styles.ring}
+      style={{ '--ring-pct': pct } as CSSProperties}
+      role="progressbar"
+      aria-label={PLAYER.progressLabel}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-valuetext={PLAYER.ringLabel(pct)}
+    >
+      <span className={styles.ringValue} aria-hidden="true">
+        {pct}%
+      </span>
+    </div>
+  );
+};
+
+export const Sidebar: FC<SidebarProps> = ({
+  courseTitle,
+  outline,
+  currentId,
+  completed,
+  passed,
+  progressPct,
+  open,
+  onToggle,
+  hrefFor,
+  onSelect,
+  footer,
+  variant = 'classic',
+}) => {
   const listId = useId();
+  const collapsible = variant === 'classic';
 
   const click = (event: MouseEvent<HTMLAnchorElement>, itemId: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -38,24 +77,38 @@ export const Sidebar: FC<SidebarProps> = ({ courseTitle, outline, currentId, com
   };
 
   return (
-    <nav className={styles.sidebar} aria-label={PLAYER.sidebarLabel}>
+    <nav className={styles.sidebar} data-variant={variant} aria-label={PLAYER.sidebarLabel}>
       <div className={styles.sidebarHead}>
-        <h2 className={styles.courseTitle}>{courseTitle}</h2>
-        {progressPct !== null && (
-          <div className={styles.sidebarProgress}>
-            <ProgressBar value={progressPct} label={PLAYER.progressLabel} />
+        {variant === 'cinema' ? (
+          <div className={styles.cinemaHead}>
+            {progressPct !== null && <ProgressRing value={progressPct} />}
+            <div className={styles.cinemaHeadText}>
+              <h2 className={styles.courseTitle}>{courseTitle}</h2>
+              {progressPct !== null && <p className={styles.cinemaHeadMeta}>{PLAYER.progressText(Math.round(progressPct))}</p>}
+            </div>
           </div>
+        ) : (
+          <>
+            {variant === 'classic' && <h2 className={styles.courseTitle}>{courseTitle}</h2>}
+            {progressPct !== null && (
+              <div className={styles.sidebarProgress}>
+                <ProgressBar value={progressPct} label={PLAYER.progressLabel} />
+              </div>
+            )}
+          </>
         )}
         {footer}
-        <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={onToggle}>
-          <ListIcon size={18} />
-          <span className={styles.toggleText}>{open ? PLAYER.hideContent : PLAYER.showContent}</span>
-          <span className={styles.chevron} data-open={open} aria-hidden="true">
-            <ChevronDownIcon size={18} />
-          </span>
-        </button>
+        {collapsible && (
+          <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={onToggle}>
+            <ListIcon size={18} />
+            <span className={styles.toggleText}>{open ? PLAYER.hideContent : PLAYER.showContent}</span>
+            <span className={styles.chevron} data-open={open} aria-hidden="true">
+              <ChevronDownIcon size={18} />
+            </span>
+          </button>
+        )}
       </div>
-      <div id={listId} className={styles.sidebarBody} data-open={open}>
+      <div id={listId} className={styles.sidebarBody} data-open={collapsible ? open : true}>
         {outline.map((topic) => {
           const doneCount = topic.items.filter((item) => isDone(item, completed, passed)).length;
           return (

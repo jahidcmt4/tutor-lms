@@ -21,6 +21,7 @@
     "@wix/data": "^1.0.558",
     "@wix/data-site-usage-service": "^1.0.48",
     "@wix/design-system": "^1.341.0",
+    "@wix/ecom": "^1.0.2779",
     "@wix/editor": "^1.1172.0",
     "@wix/essentials": "^1.0.15",
     "@wix/members": "^1.0.627",

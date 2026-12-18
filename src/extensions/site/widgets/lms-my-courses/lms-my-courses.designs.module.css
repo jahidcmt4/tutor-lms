@@ -1,0 +1,475 @@
+/* My Courses Pro designs: List and Dashboard. Tokens only (src/site/theme.css, src/site/DESIGN.md).
+ * The widget root (.root in lms-my-courses.module.css) is the size container for the @container rules. */
+
+/* ---------- shared bits ---------- */
+.thumbPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--lms-accent) 22%, var(--lms-surface)) 0%,
+    color-mix(in srgb, var(--lms-accent) 6%, var(--lms-surface)) 100%
+  );
+  color: var(--lms-accent-ink);
+}
+.statusText {
+  color: var(--lms-muted);
+  font-size: var(--lms-text-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lms-space-2);
+}
+/* Above a card's title-link overlay, so the button gets its own clicks. */
+.action {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--lms-space-3);
+}
+.bar > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.barPct {
+  min-width: 3ch;
+  font-size: var(--lms-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.bar[data-done] .barPct {
+  color: var(--lms-success);
+}
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--lms-muted);
+  font-size: var(--lms-text-xs);
+  font-weight: 500;
+}
+
+/* ---------- List: compact rows ---------- */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--lms-space-4) var(--lms-space-5);
+  padding: var(--lms-space-3);
+  padding-right: var(--lms-space-5);
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 7%, transparent);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-sm);
+  transition: box-shadow var(--lms-duration) var(--lms-ease), border-color var(--lms-duration) ease;
+}
+.row:hover {
+  border-color: color-mix(in srgb, var(--lms-accent) 30%, transparent);
+  box-shadow: var(--lms-shadow-md);
+}
+.rowThumb {
+  display: block;
+  width: 112px;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--lms-radius-sm);
+  overflow: hidden;
+  background: var(--lms-accent-soft);
+}
+.rowThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.rowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--lms-space-2);
+}
+.rowTitle {
+  font-size: var(--lms-text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rowTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+.rowTitle a:hover {
+  color: var(--lms-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rowActions {
+  justify-content: flex-end;
+}
+
+@container (max-width: 600px) {
+  .row {
+    grid-template-columns: 88px minmax(0, 1fr);
+    padding: var(--lms-space-3);
+  }
+  .rowThumb {
+    width: 88px;
+  }
+  .rowActions {
+    grid-column: 1 / -1;
+  }
+  .rowActions > .action {
+    flex: 1 1 auto;
+  }
+}
+@container (max-width: 360px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rowThumb {
+    display: none;
+  }
+}
+
+/* ---------- Dashboard ---------- */
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-5);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--lms-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--lms-space-3);
+  padding: var(--lms-space-4);
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 7%, transparent);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-sm);
+}
+.tileIcon {
+  grid-row: 1 / 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lms-accent-soft);
+  color: var(--lms-accent-ink);
+}
+.tile[data-done] .tileIcon {
+  background: var(--lms-success-soft);
+  color: var(--lms-success);
+}
+.tileValue {
+  font-size: var(--lms-text-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.tileLabel {
+  color: var(--lms-muted);
+  font-size: var(--lms-text-xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* "Continue where you left off" */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border: 1px solid color-mix(in srgb, var(--lms-accent) 18%, transparent);
+  border-radius: var(--lms-radius);
+  overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lms-accent) 9%, var(--lms-surface)) 0%, var(--lms-surface) 70%);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-md);
+}
+.heroMedia {
+  display: block;
+  min-height: 200px;
+  background: var(--lms-accent-soft);
+}
+.heroMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.heroBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-3);
+  min-width: 0;
+  padding: var(--lms-space-6);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lms-accent-ink);
+  font-size: var(--lms-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.heroTitle {
+  font-size: var(--lms-text-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.heroTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+.heroTitle a:hover {
+  color: var(--lms-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--lms-muted);
+  font-size: var(--lms-text-sm);
+}
+.meta > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.heroProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+}
+.heroActions {
+  margin-top: var(--lms-space-1);
+}
+
+/* Cards with a progress ring */
+.dcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-3);
+  min-width: 0;
+  padding: var(--lms-space-5);
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 7%, transparent);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-md);
+  transition: box-shadow var(--lms-duration) var(--lms-ease), transform var(--lms-duration) var(--lms-ease);
+}
+.dcard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lms-shadow-lg);
+}
+.dcard:has(.dcardLink:focus-visible) {
+  outline: 2px solid var(--lms-accent);
+  outline-offset: 2px;
+  box-shadow: var(--lms-focus), var(--lms-shadow-lg);
+}
+@supports not selector(:has(*)) {
+  .dcard:focus-within {
+    outline: 2px solid var(--lms-accent);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dcard:hover {
+    transform: none;
+  }
+}
+.dcardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--lms-space-3);
+}
+.dcardTags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dcardTitle {
+  font-size: var(--lms-text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dcardLink {
+  color: inherit;
+  text-decoration: none;
+}
+.dcardLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.dcardLink:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.dcard:hover .dcardLink {
+  color: var(--lms-accent-ink);
+}
+.dcardStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--lms-space-3);
+}
+.dcardActions {
+  margin-top: auto;
+  padding-top: var(--lms-space-1);
+}
+.dcardActions > .action {
+  flex: 1 1 auto;
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 60px;
+}
+.ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 5;
+}
+.ringTrack {
+  stroke: color-mix(in srgb, var(--lms-on-surface) 9%, transparent);
+}
+.ringFill {
+  stroke: var(--lms-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--lms-ease);
+}
+.ring[data-done] .ringFill {
+  stroke: var(--lms-success);
+}
+.ringPct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--lms-text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ring[data-done] .ringPct {
+  color: var(--lms-success);
+}
+
+.noOthers {
+  padding: var(--lms-space-4);
+  border: 1px dashed var(--lms-border);
+  border-radius: var(--lms-radius);
+  color: var(--lms-muted);
+  font-size: var(--lms-text-sm);
+  text-align: center;
+}
+
+@container (max-width: 720px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 560px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heroMedia {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+  .heroBody {
+    padding: var(--lms-space-5);
+  }
+  .heroActions > .action {
+    flex: 1 1 auto;
+  }
+}
+@container (max-width: 360px) {
+  .tile {
+    padding: var(--lms-space-3);
+    column-gap: var(--lms-space-2);
+  }
+  .tileIcon {
+    width: 32px;
+    height: 32px;
+  }
+  .tileValue {
+    font-size: var(--lms-text-lg);
+  }
+  .heroBody,
+  .dcard {
+    padding: var(--lms-space-4);
+  }
+}

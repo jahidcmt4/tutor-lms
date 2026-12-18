@@ -9,10 +9,12 @@
  */
 import { useEffect, useState, type FC } from 'react';
 import { dashboard } from '@wix/dashboard';
+import { PAID_COURSES_AVAILABLE } from '../../../../../lib/plan-config.ts';
 import { limitFor } from '../../../../../lib/plans.ts';
 import { pageUrl } from '../../../../../lib/page-urls.ts';
 import type { Course, CourseListItem, CourseStatus, Paged } from '../../../../../lib/types.ts';
 import { ConfirmModal } from '../components/ConfirmModal.tsx';
+import { PaymentsSetup } from '../components/PaymentsSetup.tsx';
 import { ProBadge } from '../components/ProBadge.tsx';
 import { EmptyState, ErrorState, IconEdit, IconPlus, IconTrash, InlineError, LoadingState } from '../components/ui.tsx';
 import { ApiRequestError, apiRequest, useApi, useApiAction } from '../hooks/useApi.ts';
@@ -38,10 +40,18 @@ function itemsText(row: CourseRow): string {
   return `${plural(row.lessons, 'lesson', 'lessons')}, ${plural(row.quizzes, 'quiz', 'quizzes')}`;
 }
 
-/** "Free" or the amount. The site currency comes with the site endpoint (architecture site-server.ts). */
-function priceText(row: CourseRow): string {
+/** "Free" or the amount in the site currency (from GET /settings; number only when unknown). */
+function priceText(row: CourseRow, currency: string): string {
   if (row.priceType !== 'paid') return 'Free';
-  const format = (n: number) => new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  const format = (n: number) => {
+    const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+    try {
+      if (/^[A-Z]{3}$/.test(currency)) return new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', ...digits }).format(n);
+    } catch {
+      // unknown code: number only
+    }
+    return new Intl.NumberFormat(undefined, digits).format(n);
+  };
   return row.salePrice !== null && row.salePrice > 0 ? `${format(row.salePrice)} (was ${format(row.price)})` : format(row.price);
 }
 
@@ -122,6 +132,9 @@ export const CoursesView: FC<{
   const list = useApi<Paged<CourseRow>>('courses', { q, status, offset, limit: PAGE_SIZE });
   // Published count for the Free usage line (same count the server uses at publish time).
   const published = useApi<Paged<CourseRow>>('courses', { status: 'published', limit: 1 });
+  // Site currency for the Price column (same read-only value the Settings view shows).
+  const siteInfo = useApi<{ site: { currency: string } | null }>('settings');
+  const currency = siteInfo.data?.site?.currency ?? '';
 
   const limit = limitFor(plan.tier, 'publishedCourses');
   const publishedCount = published.data?.total ?? plan.publishedCount;
@@ -224,6 +237,8 @@ export const CoursesView: FC<{
         </div>
       )}
       <InlineError message={action.error} />
+      {/* Short banner while a paid course exists and payments are not set up (owner decision 2026-12-18). */}
+      {PAID_COURSES_AVAILABLE && <PaymentsSetup compact />}
 
       <section className="wx-card wx-card--flush lms-card-table">
         <div className="wx-toolbar lms-courses-bar">
@@ -328,7 +343,7 @@ export const CoursesView: FC<{
                       </td>
                       <td className="is-num">{row.stats?.students ?? 0}</td>
                       <td>{itemsText(row)}</td>
-                      <td>{priceText(row)}</td>
+                      <td>{priceText(row, currency)}</td>
                       <td>{dateText(row.updatedAt)}</td>
                       <td>
                         <div className="lms-row-actions">

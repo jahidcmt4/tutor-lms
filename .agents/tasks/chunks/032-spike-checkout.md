@@ -1,6 +1,6 @@
 # 032 - Spike SP-3: paid course checkout with a custom line item (disposable, 1 day)
 
-Status: Blocked (needs owner: premium/Wix Payments test-mode dev site B, eCommerce permissions, major release for the order event)
+Status: Folded into 033 (owner decision 2026-12-18: build paid courses directly). Code-side answers recorded below; live answers come from the owner's test purchase (docs/OWNER-SETUP.md §10)
 Owner: orchestrator (sub-agent implementation)
 Reviewer: owner
 Spec version/status: v0.1 Approved 2026-12-17 under owner's full-permission instruction
@@ -40,17 +40,33 @@ Expected files/platform surfaces:
 
 ## Work and evidence
 - Decision/doc links:
-- Files changed:
-- Wix test site/store context:
-- Tests/checks and exact result:
-- Review result:
+  - Cart V2 intro (replaces Checkout V1 + Cart V1, removed 2027-02-01): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/cart-v2/introduction
+  - Migration guide (Create Checkout → Create Cart; checkout ID = cart ID; Get Checkout URL for hosted checkout): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/cart-v2/migration-guide
+  - Create Cart (`cartV2.createCart`, customItems, customerInfo.memberId owner, settings.manualPaymentDisabled; scopes `SCOPE.ECOM.MANAGE-ADMIN` / `SCOPE.ECOM.WRITE-CARTS-V2_LIMITED`): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/cart-v2/create-cart
+  - Get Checkout URL (`cartV2.getCheckoutUrl(cartId)`, scope `SCOPE.ECOM.READ-CARTS-V2_LIMITED`, errors SITE_NOT_PUBLISHED / CHECKOUT_PAGE_NOT_FOUND): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/cart-v2/get-checkout-url
+  - Old Create Checkout (deprecated, not used): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/checkout/checkout/create-checkout
+  - Custom item with catalog reference ("persists throughout the eCommerce flow"): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/catalogs/catalog-and-custom-items
+  - Order Approved event (`orders.onOrderApproved`, `SCOPE.DC-STORES.READ-ORDERS`; payload data.order, metadata._id/instanceId): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/orders/orders/order-approved
+  - Test orders (Order Approved NOT sent for test orders; `demo` flag; testMode ENABLED_TO_ALL 30 min): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/orders/orders/test-orders
+  - Search Orders (`orders.searchOrders`, filter `checkoutId` $in, `SCOPE.DC-STORES.READ-ORDERS`, returns test orders): https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/orders/orders/search-orders
+  - Event extension pattern: skill wix-app references/BACKEND_EVENT.md, backend-event/COMMON-EVENTS.md, EXTENSION_METADATA.md
+- Answers from the docs (2026-12-18):
+  - createCheckout works only until 2027-02-01 (deprecated). Use Cart V2: elevated `cartV2.createCart` with one `customItems` entry + `cartV2.getCheckoutUrl(cartId)`. No separate checkout entity; the order's `checkoutId` is the cart id.
+  - Checkout URL: `getCheckoutUrl` returns the Wix checkout page. No documented success/return URL for an app cart on a Wix site (RedirectUrls belong to Place Order); the buyer lands on the Wix Thank You page and returns to the course page. The widget remembers the purchase (localStorage, 2 h) and polls on return.
+  - Payload: `data.order.buyerInfo.memberId` ("Returned when the buyer is a logged-in site member"); our `catalogReference` should persist ("persists throughout the eCommerce flow") although the order doc says "Empty for custom line items" (contradiction). Hedge: `catalogReference.options.memberId` + `state.pendingCheckouts` (cart id → course, member).
+  - Duplicate delivery: `metadata._id` is the event id; enrollment id is deterministic per (course, member) and `insertIfMissing` writes once, so duplicates are harmless.
+  - Test orders: Order Approved is NOT sent (test-orders doc). Fallback built: `POST /site/checkout-confirm` searches orders by cart id.
+- Files changed: none beyond 033 (no disposable spike code; the event shell is now the real handler)
+- Wix test site/store context: not run by agents; owner runs docs/OWNER-SETUP.md §10
+- Tests/checks and exact result: see 033
+- Review result: pending owner test purchase
 
 ## Stop / handoff marker
-Stopped at (YYYY-MM-DD HH:MM timezone):
-Last atomic step completed:
-Current exact state:
-Incomplete operation or failing check:
-Next recommended action:
+Stopped at (YYYY-MM-DD HH:MM timezone): 2026-12-18
+Last atomic step completed: doc answers recorded; implementation went into 033
+Current exact state: waits for the owner's live test purchase
+Incomplete operation or failing check: live checkout URL, live payload (catalogReference present on the order line?), item type DIGITAL accepted without a digital file
+Next recommended action: owner runs docs/OWNER-SETUP.md §10 and shares logs
 Safe resume command/context (no secrets): `source ~/.nvm/nvm.sh && nvm use 24 && npm run typecheck && npm test && npm run build`
 Do not redo / do not touch:
 

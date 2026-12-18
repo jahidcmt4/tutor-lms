@@ -658,3 +658,481 @@ a.itemRow:focus-visible {
     animation: none;
   }
 }
+
+/* =====================================================================================================
+ * Shared by the Pro designs
+ * ===================================================================================================== */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: var(--lms-space-4);
+}
+/* Same weight as `.sideSection + .sideSection`, declared later: each info block is its own card. */
+.infoGrid > .infoCard {
+  margin: 0;
+  padding: var(--lms-space-5);
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 8%, transparent);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-sm);
+}
+
+/* =====================================================================================================
+ * Sidebar design (Pro): landing page with a sticky enroll card
+ * ===================================================================================================== */
+.sb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-areas:
+    'hero card'
+    'content card';
+  gap: var(--lms-space-8) var(--lms-space-10);
+  align-items: start;
+}
+.sbHero {
+  grid-area: hero;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-4);
+  min-width: 0;
+  padding: var(--lms-space-10) var(--lms-space-8);
+  border: 1px solid var(--lms-hairline);
+  border-radius: var(--lms-radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--lms-accent-soft) 0%, transparent 60%),
+    linear-gradient(180deg, var(--lms-soft), transparent);
+}
+.sbEyebrow {
+  color: var(--lms-accent-ink);
+  font-size: var(--lms-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sbTitle {
+  font-size: calc(var(--lms-text-2xl) * 1.25);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.sbSummary {
+  max-width: 62ch;
+  color: var(--lms-muted);
+  font-size: var(--lms-text-lg);
+  line-height: 1.55;
+}
+.sbChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lms-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sbChips > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--lms-hairline);
+  border-radius: var(--lms-radius-pill);
+  background: var(--lms-soft);
+  font-size: var(--lms-text-sm);
+  font-weight: 500;
+}
+.sbFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: var(--lms-space-4);
+  margin: var(--lms-space-2) 0 0;
+  padding-top: var(--lms-space-5);
+  border-top: 1px solid var(--lms-hairline);
+}
+.sbFact {
+  position: relative;
+  min-width: 0;
+  min-height: 40px;
+  padding-left: 52px;
+}
+.sbFact dt {
+  color: var(--lms-muted);
+  font-size: var(--lms-text-xs);
+  font-weight: 500;
+}
+.sbFact dd {
+  margin: 0;
+  font-size: var(--lms-text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sbFactIcon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lms-accent-soft);
+  color: var(--lms-accent-ink);
+}
+.sbCard {
+  grid-area: card;
+  position: sticky;
+  top: var(--lms-space-6);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 8%, transparent);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-lg);
+}
+.sbCard .sbMedia {
+  border-radius: 0;
+  box-shadow: none;
+}
+.sbCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-4);
+  padding: var(--lms-space-6);
+}
+.sbCardBody .price {
+  font-size: calc(var(--lms-text-2xl) * 1.15);
+}
+.sbIncludes {
+  padding-top: var(--lms-space-5);
+  border-top: 1px solid color-mix(in srgb, var(--lms-on-surface) 8%, transparent);
+}
+.sbContent {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-10);
+  min-width: 0;
+}
+.sbLearn {
+  border-color: color-mix(in srgb, var(--lms-accent) 22%, transparent);
+  background: linear-gradient(135deg, var(--lms-accent-soft), transparent 75%);
+}
+
+/* =====================================================================================================
+ * Banner design (Pro): accent hero band + tabs
+ * ===================================================================================================== */
+.bnWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-6);
+  min-width: 0;
+}
+.bn {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--lms-space-10);
+  align-items: center;
+  overflow: hidden;
+  padding: calc(var(--lms-space-10) * 1.4) var(--lms-space-10);
+  border-radius: var(--lms-radius);
+  background-color: var(--lms-accent);
+  background-image:
+    radial-gradient(60% 80% at 92% 8%, color-mix(in srgb, var(--lms-accent-text) 22%, transparent) 0%, transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--lms-on-surface) 38%, transparent) 0%, transparent 70%),
+    linear-gradient(135deg, transparent 40%, color-mix(in srgb, var(--lms-on-surface) 18%, transparent));
+  color: var(--lms-accent-text);
+  box-shadow: var(--lms-shadow-lg);
+}
+.bn :focus-visible {
+  outline-color: currentColor;
+}
+.bnBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-4);
+  min-width: 0;
+}
+.bnTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lms-space-2);
+}
+.bnChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: var(--lms-radius-pill);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: var(--lms-text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bnChipStrong {
+  border-color: transparent;
+  background: var(--lms-accent-text);
+  color: var(--lms-accent);
+}
+.bnTitle {
+  font-size: calc(var(--lms-text-2xl) * 1.45);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.bnSummary {
+  max-width: 56ch;
+  font-size: var(--lms-text-lg);
+  line-height: 1.55;
+  opacity: 0.9;
+}
+.bnMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lms-space-2) var(--lms-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lms-text-sm);
+  font-weight: 600;
+}
+.bnMeta > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bnEnroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-4);
+  width: 100%;
+  max-width: 400px;
+  margin-top: var(--lms-space-2);
+  padding: var(--lms-space-5);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-lg);
+}
+.bnEnroll :focus-visible {
+  outline-color: var(--lms-accent);
+}
+.bnFrame {
+  position: relative;
+  min-width: 0;
+  padding: var(--lms-space-2);
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: calc(var(--lms-radius) + var(--lms-space-2));
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--lms-on-surface) 35%, transparent);
+}
+.bnFrame .bnMedia {
+  box-shadow: none;
+}
+
+/* Tabs */
+.bnTabs {
+  display: flex;
+  gap: var(--lms-space-2);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--lms-border);
+  scrollbar-width: none;
+}
+.bnTab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lms-space-2);
+  min-height: 48px;
+  padding: var(--lms-space-2) var(--lms-space-4);
+  border: 0;
+  border-radius: var(--lms-radius-control) var(--lms-radius-control) 0 0;
+  background: transparent;
+  font-size: var(--lms-text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--lms-duration) ease, color var(--lms-duration) ease;
+}
+.root .bnTab {
+  color: var(--lms-muted);
+}
+.root .bnTab:hover {
+  background: var(--lms-soft);
+  color: inherit;
+}
+.root .bnTab[aria-selected='true'] {
+  color: var(--lms-accent-ink);
+}
+.bnTab::after {
+  content: '';
+  position: absolute;
+  right: var(--lms-space-3);
+  bottom: -1px;
+  left: var(--lms-space-3);
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--lms-accent);
+  transform: scaleX(0);
+  transition: transform var(--lms-duration) var(--lms-ease);
+}
+.bnTab[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+.bnTab:focus-visible {
+  outline-offset: -2px;
+}
+.bnTabCount {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--lms-radius-pill);
+  background: var(--lms-accent-soft);
+  color: var(--lms-accent-ink);
+  font-size: var(--lms-text-xs);
+  font-weight: 700;
+  text-align: center;
+}
+.bnPanel {
+  min-width: 0;
+}
+.bnPanel:focus-visible {
+  outline-offset: 4px;
+}
+.bnOverview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: var(--lms-space-6);
+  align-items: start;
+}
+.bnOverview > :only-child {
+  grid-column: 1 / -1;
+}
+.bnMain,
+.bnSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-6);
+  min-width: 0;
+}
+/* Declared after `.learn` and `.sideSection + .sideSection` (same weight), so these win. */
+.bnCard {
+  margin: 0;
+  padding: var(--lms-space-6);
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 8%, transparent);
+  border-radius: var(--lms-radius);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  box-shadow: var(--lms-shadow-md);
+}
+.bnStack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Pro designs: responsive (container width) ---------- */
+@container (max-width: 820px) {
+  .sb {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'hero'
+      'card'
+      'content';
+    gap: var(--lms-space-6);
+  }
+  .sbCard {
+    position: static;
+    box-shadow: var(--lms-shadow-md);
+  }
+  .sbContent {
+    gap: var(--lms-space-8);
+  }
+  .bn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lms-space-8);
+    padding: var(--lms-space-10) var(--lms-space-6);
+  }
+  .bnFrame {
+    max-width: 560px;
+  }
+  .bnOverview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 560px) {
+  .sbHero {
+    padding: var(--lms-space-6) var(--lms-space-5);
+  }
+  .sbTitle {
+    font-size: var(--lms-text-2xl);
+  }
+  .sbSummary,
+  .bnSummary {
+    font-size: var(--lms-text-base);
+  }
+  .bn {
+    padding: var(--lms-space-8) var(--lms-space-5);
+  }
+  .bnTitle {
+    font-size: calc(var(--lms-text-2xl) * 1.1);
+  }
+  .bnEnroll {
+    max-width: none;
+  }
+}
+@container (max-width: 400px) {
+  .sbHero {
+    padding: var(--lms-space-5) var(--lms-space-4);
+  }
+  .sbTitle,
+  .bnTitle {
+    font-size: var(--lms-text-xl);
+  }
+  .sbCardBody,
+  .bnCard,
+  .infoGrid > .infoCard {
+    padding: var(--lms-space-4);
+  }
+  .bn {
+    padding: var(--lms-space-6) var(--lms-space-4);
+    border-radius: var(--lms-radius-sm);
+  }
+  .bnEnroll {
+    padding: var(--lms-space-4);
+  }
+  .bnTab {
+    flex: 1;
+    justify-content: center;
+    padding: var(--lms-space-2) var(--lms-space-3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bnTab::after {
+    transition: none;
+  }
+}
+
+/* Link to My Courses under the CTA for enrolled members */
+.myCoursesLink {
+  display: block;
+  margin-top: var(--lms-space-2, 8px);
+  text-align: center;
+  font-size: var(--lms-text-sm);
+  color: var(--lms-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.myCoursesLink:hover { text-decoration-thickness: 2px; }
+.myCoursesLink:focus-visible { outline: none; box-shadow: var(--lms-focus); border-radius: var(--lms-radius-sm); }

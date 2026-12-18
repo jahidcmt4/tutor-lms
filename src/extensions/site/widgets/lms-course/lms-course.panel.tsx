@@ -1,5 +1,5 @@
 /**
- * LMS Course settings panel (Editor side panel, SITE-02): what to show, accent colour, corner radius and
+ * LMS Course settings panel (Editor side panel, SITE-02): the page design (Classic free; Sidebar, Banner Pro), what to show, accent colour, corner radius and
  * the Courses / player page links (SP-2 fallback). Values are saved as strings with
  * `widget.setProp('<kebab-name>', value)`; the widget parses them with `src/site/ui/props.ts`.
  *
@@ -12,11 +12,14 @@ import { useEffect, useState, type FC } from 'react';
 import { inputs, widget } from '@wix/editor';
 import { FillPreview, FormField, Input, SidePanel, Slider, ToggleSwitch, WixDesignSystemProvider } from '@wix/design-system';
 import '@wix/design-system/styles.global.css';
+import { designProp } from '../../../../site/ui/design.ts';
+import { DesignPicker } from '../../../../site/ui/DesignPicker.tsx';
 import { boolProp, colorProp, intProp, pathProp } from '../../../../site/ui/props.ts';
-import { attr, COURSE_DEFAULTS, RADIUS_MAX, type CourseProp } from './lms-course.config.ts';
+import { attr, COURSE_DEFAULTS, COURSE_DESIGN_CHOICES, COURSE_DESIGNS, RADIUS_MAX, type CourseDesign, type CourseProp } from './lms-course.config.ts';
 import { COURSE_PANEL } from './lms-course.strings.ts';
 
 interface Values {
+  design: CourseDesign;
   showOutline: boolean;
   showInfo: boolean;
   accentColor: string;
@@ -81,7 +84,8 @@ const Panel: FC = () => {
   useEffect(() => {
     let live = true;
     void (async () => {
-      const [showOutline, showInfo, accentColor, cornerRadius, coursesPageUrl, learnPageUrl] = await Promise.all([
+      const [design, showOutline, showInfo, accentColor, cornerRadius, coursesPageUrl, learnPageUrl] = await Promise.all([
+        read('design'),
         read('showOutline'),
         read('showInfo'),
         read('accentColor'),
@@ -91,6 +95,7 @@ const Panel: FC = () => {
       ]);
       if (!live) return;
       setValues({
+        design: designProp(design, COURSE_DESIGNS),
         showOutline: boolProp(showOutline, COURSE_DEFAULTS.showOutline),
         showInfo: boolProp(showInfo, COURSE_DEFAULTS.showInfo),
         accentColor: colorProp(accentColor, COURSE_DEFAULTS.accentColor),
@@ -113,6 +118,11 @@ const Panel: FC = () => {
     <WixDesignSystemProvider>
       <SidePanel width="300" height="100vh">
         <SidePanel.Content noPadding stretchVertically>
+          <SidePanel.Section title={COURSE_PANEL.design}>
+            <SidePanel.Field>
+              <DesignPicker choices={COURSE_DESIGN_CHOICES} value={values.design} onChange={(id) => update('design', id)} />
+            </SidePanel.Field>
+          </SidePanel.Section>
           <SidePanel.Section title={COURSE_PANEL.show}>
             {TOGGLES.map(({ key, label }) => (
               <SidePanel.Field key={key}>
@@ -122,7 +132,7 @@ const Panel: FC = () => {
               </SidePanel.Field>
             ))}
           </SidePanel.Section>
-          <SidePanel.Section title={COURSE_PANEL.design}>
+          <SidePanel.Section title={COURSE_PANEL.style}>
             <SidePanel.Field>
               <FormField label={COURSE_PANEL.accent} labelPlacement="left" stretchContent={false}>
                 <FillPreview

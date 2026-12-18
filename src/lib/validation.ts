@@ -825,7 +825,7 @@ export function parseSiteCourseQuery(q: QueryInput): Valid<{ slug: string }> {
   });
 }
 
-/** POST /site/enroll, /site/complete, /site/checkout `{ courseId }`. */
+/** POST /site/enroll, /site/complete, /site/checkout, /site/checkout-confirm `{ courseId }`. */
 export function parseCourseIdBody(input: unknown): Valid<{ courseId: string }> {
   return run(() => ({ courseId: reqId(body(input).courseId, 'courseId') }));
 }
@@ -950,4 +950,5 @@ export const ROUTE_SCHEMAS: Readonly<Record<string, BodySchema | QuerySchema>> =
   'GET /site/certificate': parseCertificateQuery,
   'POST /site/ping': parseEmpty,
   'POST /site/checkout': parseCheckout,
+  'POST /site/checkout-confirm': parseCheckout,
 });

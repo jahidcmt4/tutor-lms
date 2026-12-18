@@ -35,12 +35,14 @@ test('visitor: log in to enroll; member: enroll for free', () => {
   assert.deepEqual(courseCta(view(), true), { kind: 'enroll', label: 'Enroll for free' });
 });
 
-test('paused and paid (buy disabled until chunk 033)', () => {
+test('paused and paid (buy available since chunk 033)', () => {
   assert.equal(courseCta(view({}, { enrollmentOpen: false }), true).kind, 'paused');
   const buy = courseCta(view({}, { priceType: 'paid', price: 20 }), true);
   assert.equal(buy.kind, 'buy');
   assert.ok(buy.label.startsWith('Buy course · '));
-  assert.equal(buy.kind === 'buy' && buy.available, false);
+  assert.equal(buy.kind === 'buy' && buy.available, true);
+  // Buy shows for visitors too; the widget opens login before the checkout call.
+  assert.equal(courseCta(view({}, { priceType: 'paid', price: 20 }), false).kind, 'buy');
 });
 
 test('enrolled: start, continue with percent, completed with and without certificate', () => {

@@ -64,6 +64,7 @@ test('ROUTE_SCHEMAS covers every endpoint of architecture §5', () => {
     'GET /site/catalog', 'GET /site/course', 'POST /site/enroll', 'GET /site/learn',
     'POST /site/progress', 'POST /site/complete', 'POST /site/quiz-start', 'POST /site/quiz-submit',
     'GET /site/my-courses', 'GET /site/certificate', 'POST /site/ping', 'POST /site/checkout',
+    'POST /site/checkout-confirm',
   ];
   assert.deepEqual(Object.keys(ROUTE_SCHEMAS).sort(), expected.sort());
 });

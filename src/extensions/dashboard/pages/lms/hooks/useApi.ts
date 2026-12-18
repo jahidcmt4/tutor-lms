@@ -126,6 +126,8 @@ export interface ApiData<T> {
   loading: boolean;
   /** Inline message when the last load failed, else ''. */
   error: string;
+  /** Server error code of the last failed load (e.g. `STORAGE_MISSING`), else ''. */
+  code: string;
   reload: () => void;
   /** Replace the loaded data after a save, without a new request. */
   setData: (next: T | null | ((current: T | null) => T | null)) => void;
@@ -139,6 +141,7 @@ export function useApi<T>(path: string | null, query?: RequestOptions['query']):
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(path !== null);
   const [error, setError] = useState('');
+  const [code, setCode] = useState('');
   const [attempt, setAttempt] = useState(0);
   const queryKey = JSON.stringify(query ?? {});
 
@@ -150,22 +153,25 @@ export function useApi<T>(path: string | null, query?: RequestOptions['query']):
     const controller = new AbortController();
     setLoading(true);
     setError('');
+    // `code` stays until the answer comes, so a "Check again" screen can show it is checking.
     apiRequest<T>(path, { query: JSON.parse(queryKey) as RequestOptions['query'], signal: controller.signal })
       .then((next) => {
         if (controller.signal.aborted) return;
         setData(next);
+        setCode('');
         setLoading(false);
       })
       .catch((failure: unknown) => {
         if (controller.signal.aborted) return;
         console.error('[lms] load failed', path, failure);
         setError(errorMessage(failure));
+        setCode(failure instanceof ApiRequestError ? failure.code : '');
         setLoading(false);
       });
     return () => controller.abort();
   }, [path, queryKey, attempt]);
 
-  return { data, loading, error, reload: useCallback(() => setAttempt((n) => n + 1), []), setData };
+  return { data, loading, error, code, reload: useCallback(() => setAttempt((n) => n + 1), []), setData };
 }
 
 export interface ApiAction {

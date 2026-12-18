@@ -2,6 +2,7 @@
  * Course page header (SITE-02): intro video (YouTube/Vimeo iframe or a file `<video>`, built with
  * `src/lib/video.ts` from the server's VideoRef) or the cover image, tags, title (h2: widgets never use
  * h1, NFR-06), summary, counts, total duration, price and the call to action (`children`).
+ * `Media`, `PriceTag` and `courseMeta` are shared with the Sidebar and Banner designs.
  */
 import type { FC, ReactNode } from 'react';
 import type { PublicCourse } from '../../../../lib/types.ts';
@@ -13,13 +14,14 @@ import uiStyles from '../../../../site/ui/ui.module.css';
 import { COURSE } from './lms-course.strings.ts';
 import styles from './lms-course.module.css';
 
-const Media: FC<{ course: PublicCourse }> = ({ course }) => {
+export const Media: FC<{ course: PublicCourse; className?: string }> = ({ course, className }) => {
+  const box = className ? `${styles.media} ${className}` : styles.media;
   const video = course.introVideo;
   const src = embedUrl(video);
   if (video && src) {
     const title = COURSE.introVideo(course.title);
     return (
-      <div className={styles.media}>
+      <div className={box}>
         {playerKind(video) === 'iframe' ? (
           <iframe
             src={src}
@@ -37,28 +39,49 @@ const Media: FC<{ course: PublicCourse }> = ({ course }) => {
   }
   if (course.imageUrl.startsWith('https://')) {
     return (
-      <div className={styles.media}>
+      <div className={box}>
         <img src={course.imageUrl} alt="" decoding="async" />
       </div>
     );
   }
   // No cover: a soft accent panel keeps the two-column hero balanced.
   return (
-    <div className={`${styles.media} ${styles.mediaPlaceholder}`}>
+    <div className={`${box} ${styles.mediaPlaceholder}`}>
       <BookIcon size={56} />
     </div>
   );
 };
 
-export const CourseHero: FC<{ course: PublicCourse; badge?: string; children?: ReactNode }> = ({ course, badge, children }) => {
-  const price = priceText(course);
-  const free = price.now === COMMON.free;
-  type Meta = { key: string; icon: ReactNode; text: string };
-  const meta = ([
+export type MetaEntry = { key: string; icon: ReactNode; text: string };
+
+/** Lessons, quizzes and total duration (only the ones above zero). */
+export function courseMeta(course: PublicCourse): MetaEntry[] {
+  return ([
     course.lessons > 0 ? { key: 'lessons', icon: <LessonsIcon />, text: COMMON.lessons(course.lessons) } : null,
     course.quizzes > 0 ? { key: 'quizzes', icon: <QuizIcon />, text: COMMON.quizzes(course.quizzes) } : null,
     course.durationMin > 0 ? { key: 'duration', icon: <ClockIcon />, text: COMMON.duration(course.durationMin) } : null,
-  ] as (Meta | null)[]).filter((m): m is Meta => m !== null);
+  ] as (MetaEntry | null)[]).filter((m): m is MetaEntry => m !== null);
+}
+
+/** Price now (Free in the success colour) and the old price when on sale. */
+export const PriceTag: FC<{ course: PublicCourse; className?: string }> = ({ course, className }) => {
+  const price = priceText(course);
+  const free = price.now === COMMON.free;
+  return (
+    <p className={className ? `${styles.priceRow} ${className}` : styles.priceRow}>
+      <span className={free ? `${styles.price} ${styles.priceFree}` : styles.price}>{price.now}</span>
+      {price.was && (
+        <span className={styles.was}>
+          <span className="lms-sr-only">{COMMON.wasPrice(price.was)}</span>
+          <span aria-hidden="true">{price.was}</span>
+        </span>
+      )}
+    </p>
+  );
+};
+
+export const CourseHero: FC<{ course: PublicCourse; badge?: string; children?: ReactNode }> = ({ course, badge, children }) => {
+  const meta = courseMeta(course);
 
   return (
     <header className={styles.hero}>
@@ -85,15 +108,7 @@ export const CourseHero: FC<{ course: PublicCourse; badge?: string; children?: R
           </ul>
         )}
         <div className={styles.enroll}>
-          <p className={styles.priceRow}>
-            <span className={free ? `${styles.price} ${styles.priceFree}` : styles.price}>{price.now}</span>
-            {price.was && (
-              <span className={styles.was}>
-                <span className="lms-sr-only">{COMMON.wasPrice(price.was)}</span>
-                <span aria-hidden="true">{price.was}</span>
-              </span>
-            )}
-          </p>
+          <PriceTag course={course} />
           {children}
         </div>
       </div>

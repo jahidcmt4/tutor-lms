@@ -453,3 +453,28 @@
 :global(.lms-widget) button.link {
   color: var(--lms-accent-ink);
 }
+
+/* Editor note: Pro design picked on a Free site */
+.proNote {
+  display: flex;
+  align-items: center;
+  gap: var(--lms-space-2, 8px);
+  margin: 0 0 var(--lms-space-3, 12px);
+  padding: 8px 12px;
+  border-radius: var(--lms-radius-control, 8px);
+  background: var(--lms-warning-soft);
+  color: var(--lms-on-surface);
+  font-size: var(--lms-text-sm);
+  line-height: 1.4;
+}
+
+.proBadge {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--lms-radius-pill);
+  background: var(--lms-accent);
+  color: var(--lms-accent-text);
+  font-size: var(--lms-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

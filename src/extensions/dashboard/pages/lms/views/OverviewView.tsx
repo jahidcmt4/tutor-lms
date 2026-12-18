@@ -6,6 +6,7 @@
 import type { FC, ReactNode } from 'react';
 import type { OverviewResponse } from '../../../../../lib/types.ts';
 import { Onboarding } from '../components/Onboarding.tsx';
+import { StorageSetup } from '../components/StorageSetup.tsx';
 import { ErrorState, LoadingState } from '../components/ui.tsx';
 import { apiRequest, useApi, useApiAction } from '../hooks/useApi.ts';
 import './admin-views.css';
@@ -34,6 +35,10 @@ export const OverviewView: FC<OverviewViewProps> = ({ onNavigate }) => {
   const overview = useApi<OverviewResponse>('overview');
   const hide = useApiAction();
 
+  // The site has no CMS yet (WDE0110), so the app's collections do not exist: one full screen with the fix.
+  if (!overview.data && overview.code === 'STORAGE_MISSING') {
+    return <StorageSetup checking={overview.loading} onCheck={overview.reload} />;
+  }
   if (overview.loading && !overview.data) return <LoadingState />;
   if (!overview.data) {
     return <ErrorState title="Overview could not load" message={overview.error || 'Try again'} onRetry={overview.reload} />;
