@@ -1,0 +1,133 @@
+/* LMS Catalog (SITE-01). Shared look: src/site/theme.css + src/site/ui/ui.module.css (src/site/DESIGN.md). */
+
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-4);
+  padding: 4px;
+}
+
+/* ---------- toolbar (DESIGN.md "Toolbar") ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lms-space-3);
+  padding: var(--lms-space-3);
+  border: 1px solid var(--lms-hairline);
+  border-radius: var(--lms-radius);
+  background: var(--lms-soft);
+}
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.search {
+  flex: 1 1 260px;
+}
+.select {
+  flex: 0 1 180px;
+}
+.control {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--lms-on-surface) 14%, transparent);
+  border-radius: var(--lms-radius-control);
+  background: var(--lms-surface);
+  color: var(--lms-on-surface);
+  font-size: var(--lms-text-sm);
+  line-height: 1.2;
+  box-shadow: var(--lms-shadow-sm);
+  transition: border-color var(--lms-duration) ease, box-shadow var(--lms-duration) ease;
+}
+.control::placeholder {
+  color: color-mix(in srgb, var(--lms-on-surface) 55%, transparent);
+  opacity: 1;
+}
+.control:hover {
+  border-color: color-mix(in srgb, var(--lms-on-surface) 26%, transparent);
+}
+.control:focus-visible {
+  outline: none;
+  border-color: var(--lms-accent);
+  box-shadow: var(--lms-focus);
+}
+.withIcon {
+  padding-left: 40px;
+}
+.fieldIcon {
+  position: absolute;
+  left: 14px;
+  z-index: 1;
+  color: color-mix(in srgb, var(--lms-on-surface) 55%, transparent);
+  pointer-events: none;
+}
+.selectControl {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.selectControl option {
+  color: #111;
+  background: #fff;
+}
+.chevron {
+  position: absolute;
+  right: 14px;
+  color: color-mix(in srgb, var(--lms-on-surface) 60%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- result count ---------- */
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lms-space-2);
+  min-height: 24px;
+  padding: 0 2px;
+  color: var(--lms-muted);
+  font-size: var(--lms-text-sm);
+}
+.note {
+  padding: 10px 14px;
+  border-radius: var(--lms-radius-control);
+  background: var(--lms-accent-soft);
+  font-size: var(--lms-text-sm);
+}
+
+/* Grid: uiStyles.cardGrid (columns prop is the maximum; narrow widths use fewer columns). */
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--lms-space-2);
+}
+
+/* ---------- small widths: toolbar stacks ---------- */
+@container (max-width: 560px) {
+  .search {
+    flex-basis: 100%;
+  }
+  .select {
+    flex: 1 1 140px;
+  }
+}
+@container (max-width: 340px) {
+  .toolbar {
+    padding: var(--lms-space-2);
+    gap: var(--lms-space-2);
+  }
+  .select {
+    flex-basis: 100%;
+  }
+}

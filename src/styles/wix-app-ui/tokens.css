@@ -1,0 +1,159 @@
+/* Pinned copy of wix-app-ui v0.2.0 (wix/wix-app-ui/css/tokens.css), copied 2026-12-17. Do not edit here: fix it upstream, then copy again. */
+/* Wix App UI v0.2.0
+ * Design tokens for every Themefic / Pixelfic Wix dashboard app.
+ * Palette and semantic names follow the Pixelfic UI Kit (@pixelfic/ui, --px-*) so Wix and Framer apps look related.
+ * Scale follows the Connectfic dashboard (14px body, 40px controls, 4/8px grid).
+ * Raw hex values live ONLY in this file. Components use semantic tokens (--wx-color-*).
+ */
+
+:root {
+  /* ---------- Primitives (do not use in components) ---------- */
+  --wx-indigo-300: #8fa3ff;
+  --wx-indigo-500: #5271ff;
+  --wx-indigo-600: #4361e8;
+  --wx-indigo-50: #eef2ff;
+  --wx-indigo-25: #f6f7ff;
+  --wx-indigo-alpha-12: rgba(82, 113, 255, 0.12);
+  --wx-indigo-alpha-16: rgba(82, 113, 255, 0.16);
+  --wx-indigo-alpha-20: rgba(82, 113, 255, 0.2);
+  --wx-indigo-alpha-35: rgba(82, 113, 255, 0.35);
+
+  --wx-neutral-0: #ffffff;
+  --wx-neutral-25: #f8f9fc;
+  --wx-neutral-50: #f4f4f6;
+  --wx-neutral-100: #ebf0f5;
+  --wx-neutral-200: #e6ebef;
+  --wx-neutral-500: #737a81;
+  --wx-neutral-700: #48525b;
+  --wx-neutral-900: #31343f;
+
+  --wx-green-500: #16a34a;
+  --wx-green-700: #15803d;
+  --wx-green-50: #f0fdf4;
+  --wx-green-alpha-16: rgba(22, 163, 74, 0.16);
+  --wx-amber-700: #b45309;
+  --wx-amber-50: #fffbeb;
+  --wx-amber-200: #fde68a;
+  --wx-red-700: #b91c1c;
+  --wx-red-600: #dc2626;
+  --wx-red-300: #fca5a5;
+  --wx-red-200: #fecaca;
+  --wx-red-50: #fef2f2;
+  --wx-violet-50: #f5f3ff;
+  --wx-violet-700: #6d28d9;
+  --wx-violet-800: #5b21b6;
+  --wx-violet-alpha-30: rgba(139, 92, 246, 0.3);
+
+  --wx-black-alpha-3: rgba(0, 0, 0, 0.03);
+  --wx-black-alpha-6: rgba(0, 0, 0, 0.06);
+  --wx-ink-alpha-8: rgba(31, 35, 48, 0.08);
+  --wx-ink-alpha-12: rgba(31, 35, 48, 0.12);
+  --wx-scrim: rgba(15, 23, 42, 0.55);
+
+  /* ---------- Semantic colour ---------- */
+  --wx-color-bg: var(--wx-neutral-25);            /* page background */
+  --wx-color-surface: var(--wx-neutral-0);        /* cards, inputs */
+  --wx-color-fill: var(--wx-neutral-50);          /* hover fills, tracks, chips */
+  --wx-color-border: var(--wx-neutral-200);       /* hairlines, control borders */
+  --wx-color-border-faint: var(--wx-neutral-100); /* card borders */
+
+  --wx-color-text: var(--wx-neutral-900);         /* titles, values */
+  --wx-color-text-body: var(--wx-neutral-700);    /* paragraphs */
+  --wx-color-text-muted: var(--wx-neutral-500);   /* hints, labels. Never for essential text */
+
+  --wx-color-brand: var(--wx-indigo-500);         /* apps override this one */
+  --wx-color-brand-hover: var(--wx-indigo-600);
+  --wx-color-brand-subtle: var(--wx-indigo-50);
+  --wx-color-brand-wash: var(--wx-indigo-25);     /* gradient start on hero cards and selected tiles */
+  --wx-color-brand-halo: var(--wx-indigo-alpha-16);
+  --wx-color-on-brand: var(--wx-neutral-0);
+  --wx-color-focus: var(--wx-indigo-alpha-35);
+
+  --wx-color-success: var(--wx-green-500);
+  --wx-color-success-text: var(--wx-green-700);
+  --wx-color-success-subtle: var(--wx-green-50);
+  --wx-color-success-halo: var(--wx-green-alpha-16);
+  --wx-color-warning-text: var(--wx-amber-700);
+  --wx-color-warning-subtle: var(--wx-amber-50);
+  --wx-color-warning-border: var(--wx-amber-200);
+  --wx-color-danger: var(--wx-red-600);
+  --wx-color-danger-text: var(--wx-red-700);
+  --wx-color-danger-subtle: var(--wx-red-50);
+  --wx-color-danger-border: var(--wx-red-200);
+
+  --wx-color-pro-bg: var(--wx-violet-50);         /* PRO / upgrade only */
+  --wx-color-pro-text: var(--wx-violet-700);
+  --wx-color-pro-solid: var(--wx-violet-700);
+  --wx-color-pro-solid-hover: var(--wx-violet-800);
+  --wx-color-pro-ring: var(--wx-violet-alpha-30);
+
+  --wx-color-scrim: var(--wx-scrim);
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --wx-space-4: 4px;
+  --wx-space-8: 8px;
+  --wx-space-12: 12px;
+  --wx-space-16: 16px;
+  --wx-space-24: 24px;
+  --wx-space-32: 32px;
+  --wx-space-48: 48px;
+  --wx-space-64: 64px;
+
+  /* ---------- Radius: cards 16, nested panels 12, controls 8, pills 34 ---------- */
+  --wx-radius-control: 8px;
+  --wx-radius-panel: 12px;
+  --wx-radius-card: 16px;
+  --wx-radius-pill: 34px;
+  --wx-radius-round: 50%;
+
+  /* ---------- Size ---------- */
+  --wx-control-sm: 32px;
+  --wx-control-md: 40px;
+  --wx-icon-sm: 14px;
+  --wx-icon-md: 16px;
+  --wx-icon-lg: 20px;
+  --wx-page-max: 1040px;
+
+  /* ---------- Typography (Inter) ---------- */
+  --wx-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wx-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --wx-text-page: 600 24px/32px var(--wx-font-sans);
+  --wx-text-heading: 600 20px/24px var(--wx-font-sans);
+  --wx-text-title: 600 16px/24px var(--wx-font-sans);
+  --wx-text-body: 400 14px/24px var(--wx-font-sans);
+  --wx-text-body-strong: 600 14px/24px var(--wx-font-sans);
+  --wx-text-label: 500 12px/16px var(--wx-font-sans);
+  --wx-text-label-strong: 600 12px/16px var(--wx-font-sans);
+  --wx-text-kpi: 600 32px/40px var(--wx-font-sans);
+  --wx-text-mono: 400 12px/16px var(--wx-font-mono);
+
+  /* ---------- Elevation ---------- */
+  --wx-shadow-card: 0 20px 20px var(--wx-black-alpha-3);
+  --wx-shadow-raised: 0 1px 2px var(--wx-ink-alpha-8), 0 0 0 1px var(--wx-color-border);
+  --wx-shadow-float: 0 8px 16px -8px var(--wx-ink-alpha-12);
+  --wx-shadow-popover: 0 24px 64px -16px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --wx-focus-ring: 0 0 0 3px var(--wx-color-focus);
+
+  /* ---------- Motion ---------- */
+  --wx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --wx-duration-fast: 0.15s;
+  --wx-duration: 0.3s;
+
+  /* ---------- Layers ---------- */
+  --wx-z-tooltip: 1000;
+  --wx-z-modal: 10000;
+  --wx-z-tour: 200000;
+}
+
+/* Brand modes: an app with its own colour sets data-wx-brand on <html> and overrides only these. */
+[data-wx-brand="emerald"] {
+  --wx-color-brand: #059669;
+  --wx-color-brand-hover: #047857;
+  --wx-color-brand-subtle: #ecfdf5;
+  --wx-color-brand-halo: rgba(16, 185, 129, 0.16);
+  --wx-color-focus: rgba(16, 185, 129, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --wx-duration-fast: 0s; --wx-duration: 0s; }
+}

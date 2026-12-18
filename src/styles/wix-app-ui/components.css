@@ -1,0 +1,270 @@
+/* Pinned copy of wix-app-ui v0.2.0 (wix/wix-app-ui/css/components.css), copied 2026-12-17. Do not edit here: fix it upstream, then copy again. */
+/* Wix App UI components (v0.2.0). Requires tokens.css. Every class starts with wx-. BEM-style: .wx-block, .wx-block__part, .wx-block--modifier.
+ * Rules: no hard-coded colours, spacing or radii here. Everything comes from tokens.css.
+ */
+
+/* ============ Button ============ */
+.wx-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--wx-space-8); height: var(--wx-control-md); padding: 0 var(--wx-space-16); border: 1px solid var(--wx-color-brand); border-radius: var(--wx-radius-control); background: var(--wx-color-brand); color: var(--wx-color-on-brand); font: var(--wx-text-body-strong); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background var(--wx-duration-fast), border-color var(--wx-duration-fast), color var(--wx-duration-fast); }
+.wx-btn:hover:not(:disabled) { background: var(--wx-color-brand-hover); border-color: var(--wx-color-brand-hover); color: var(--wx-color-on-brand); }
+.wx-btn:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+.wx-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.wx-btn--outline { background: var(--wx-color-surface); border-color: var(--wx-color-border); color: var(--wx-color-text); }
+.wx-btn--outline:hover:not(:disabled) { background: var(--wx-color-fill); border-color: var(--wx-color-border); color: var(--wx-color-text); }
+.wx-btn--ghost { background: transparent; border-color: transparent; color: var(--wx-color-text-body); }
+.wx-btn--ghost:hover:not(:disabled) { background: var(--wx-color-fill); border-color: transparent; color: var(--wx-color-text); }
+.wx-btn--danger { background: var(--wx-color-surface); border-color: var(--wx-color-danger-border); color: var(--wx-color-danger-text); }
+.wx-btn--danger:hover:not(:disabled) { background: var(--wx-color-danger-subtle); border-color: var(--wx-color-danger-border); color: var(--wx-color-danger-text); }
+.wx-btn--danger-solid { background: var(--wx-color-danger); border-color: var(--wx-color-danger); }
+.wx-btn--danger-solid:hover:not(:disabled) { background: var(--wx-color-danger-text); border-color: var(--wx-color-danger-text); }
+.wx-btn--pro { background: var(--wx-color-pro-solid); border-color: var(--wx-color-pro-solid); }
+.wx-btn--pro:hover:not(:disabled) { background: var(--wx-color-pro-solid-hover); border-color: var(--wx-color-pro-solid-hover); }
+.wx-btn--sm { height: var(--wx-control-sm); padding: 0 var(--wx-space-16); }
+.wx-btn--block { display: flex; width: 100%; }
+.wx-icon-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: var(--wx-control-sm); height: var(--wx-control-sm); padding: 0; border: 0; border-radius: var(--wx-radius-control); background: transparent; color: var(--wx-color-text-muted); cursor: pointer; }
+.wx-icon-btn:hover { background: var(--wx-color-fill); color: var(--wx-color-text); }
+.wx-icon-btn:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+
+/* ============ Card ============ */
+.wx-card { box-sizing: border-box; padding: var(--wx-space-32); background: var(--wx-color-surface); border: 1px solid var(--wx-color-border-faint); border-radius: var(--wx-radius-card); box-shadow: var(--wx-shadow-card); }
+.wx-card + .wx-card { margin-top: var(--wx-space-24); }
+.wx-card--flush { padding: 0; overflow: hidden; }
+.wx-card__head { margin-bottom: var(--wx-space-24); }
+.wx-card__title { font: var(--wx-text-title); color: var(--wx-color-text); }
+.wx-card__sub { margin-top: var(--wx-space-4); font: var(--wx-text-body); color: var(--wx-color-text-muted); text-wrap: balance; }
+
+/* ============ Page header (identity, link, actions) ============ */
+.wx-page-head { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-32); padding: var(--wx-space-24) var(--wx-space-32); border: 1px solid var(--wx-indigo-alpha-20); border-radius: var(--wx-radius-card); background: radial-gradient(120% 140% at 0% 0%, var(--wx-indigo-alpha-12), transparent 55%), linear-gradient(180deg, var(--wx-color-brand-wash), var(--wx-color-surface)); box-shadow: var(--wx-shadow-card); }
+.wx-page-head::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, var(--wx-indigo-alpha-12) 0 1px, transparent 1px 64px); -webkit-mask-image: linear-gradient(90deg, #000, transparent 70%); mask-image: linear-gradient(90deg, #000, transparent 70%); pointer-events: none; }
+.wx-page-head > * { position: relative; }
+.wx-page-head__logo { width: 48px; height: 48px; border-radius: var(--wx-radius-panel); box-shadow: 0 0 0 4px var(--wx-color-brand-halo), 0 8px 16px var(--wx-indigo-alpha-20); }
+.wx-page-head__actions { display: flex; align-items: center; gap: var(--wx-space-8); flex: none; }
+.wx-link-flow { display: flex; flex-direction: column; gap: var(--wx-space-8); min-width: 240px; max-width: 360px; flex: 1 1 280px; }
+.wx-link-flow__row { display: flex; align-items: center; gap: var(--wx-space-8); }
+.wx-link-flow__tile { display: inline-flex; align-items: center; justify-content: center; height: var(--wx-control-md); min-width: var(--wx-control-md); padding: 0 var(--wx-space-12); border-radius: var(--wx-radius-panel); background: var(--wx-color-surface); box-shadow: 0 0 0 1px var(--wx-color-border), 0 4px 8px var(--wx-ink-alpha-8); }
+.wx-link-flow__line { position: relative; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--wx-indigo-alpha-35) 0 4px, transparent 4px 8px); background-size: 8px 2px; animation: wx-flow 0.8s linear infinite; }
+.wx-link-flow__dot { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: var(--wx-radius-round); background: var(--wx-color-success); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px var(--wx-color-surface); }
+.wx-link-flow__caption { text-align: center; font: var(--wx-text-label); color: var(--wx-color-text-muted); }
+@keyframes wx-flow { to { background-position: 8px 0; } }
+@media (prefers-reduced-motion: reduce) { .wx-link-flow__line { animation: none; } }
+
+/* ============ Tabs (underline, fixed weight so nothing shifts) ============ */
+.wx-tabs { display: flex; gap: var(--wx-space-32); margin-bottom: var(--wx-space-32); box-shadow: inset 0 -1px 0 var(--wx-color-border); }
+.wx-tab { display: inline-flex; align-items: center; gap: var(--wx-space-8); height: 48px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 500 14px/24px var(--wx-font-sans); color: var(--wx-color-text-muted); cursor: pointer; transition: color var(--wx-duration-fast), border-color var(--wx-duration-fast); }
+.wx-tab:hover { color: var(--wx-color-text); }
+.wx-tab[aria-selected="true"], .wx-tab.is-active { color: var(--wx-color-text); border-bottom-color: var(--wx-color-brand); }
+.wx-tab:focus-visible { outline: none; border-radius: var(--wx-radius-control); box-shadow: var(--wx-focus-ring); }
+
+/* Tabs v2: a full-width pill bar with left-aligned tabs, an optional 16px icon and a solid brand pill on the active tab */
+.wx-tabs--v2 { box-sizing: border-box; width: 100%; justify-content: flex-start; gap: var(--wx-space-4); padding: var(--wx-space-8); border: 0; border-radius: var(--wx-radius-card); background: var(--wx-color-surface); overflow-x: auto; }
+.wx-tabs--v2 .wx-tab { flex: none; justify-content: center; height: var(--wx-control-md); padding: 0 var(--wx-space-24); border: 0; border-radius: var(--wx-radius-control); transition: background var(--wx-duration-fast), color var(--wx-duration-fast); }
+.wx-tabs--v2 .wx-tab:hover { background: var(--wx-color-fill); }
+.wx-tabs--v2 .wx-tab[aria-selected="true"], .wx-tabs--v2 .wx-tab.is-active { background: var(--wx-color-brand); color: var(--wx-color-on-brand); }
+.wx-tabs--v2 .wx-tab:focus-visible { box-shadow: var(--wx-focus-ring); }
+.wx-tabs--v2 .wx-tab > svg { flex: none; width: 16px; height: 16px; }
+
+/* ============ Switch ============ */
+button.wx-switch { position: relative; flex: none; width: 40px; height: 24px; padding: 0; border: 0; border-radius: var(--wx-radius-pill); background: var(--wx-color-text-muted); cursor: pointer; transition: background-color var(--wx-duration-fast); }
+button.wx-switch > span { position: absolute; top: var(--wx-space-4); left: var(--wx-space-4); width: 16px; height: 16px; border-radius: var(--wx-radius-round); background: var(--wx-color-surface); box-shadow: var(--wx-shadow-float); transition: transform var(--wx-duration-fast); }
+button.wx-switch[aria-checked="true"] { background: var(--wx-color-brand); }
+button.wx-switch[aria-checked="true"] > span { transform: translateX(var(--wx-space-16)); }
+button.wx-switch:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+button.wx-switch:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ============ Progress and setup steps ============ */
+.wx-progress { height: var(--wx-space-8); border-radius: var(--wx-radius-pill); background: var(--wx-color-fill); overflow: hidden; }
+.wx-progress > span { display: block; height: 100%; border-radius: var(--wx-radius-pill); background: var(--wx-color-brand); transition: width var(--wx-duration-fast); }
+/* Step names on one line that fills as they are done. Only the current step gets help text and a button */
+.wx-steps { display: flex; align-items: center; gap: var(--wx-space-12); margin: 0; padding: 0; list-style: none; }
+.wx-steps__step { display: flex; align-items: center; gap: var(--wx-space-12); }
+.wx-steps__step:not(:last-child) { flex: 1; }
+.wx-steps__step:not(:last-child)::after { content: ''; flex: 1; min-width: var(--wx-space-16); height: 2px; border-radius: var(--wx-radius-pill); background: var(--wx-color-border); }
+.wx-steps__step.is-done::after { background: var(--wx-color-brand); }
+button.wx-steps__btn { display: inline-flex; align-items: center; gap: var(--wx-space-8); padding: 0; border: 0; border-radius: var(--wx-radius-pill); background: transparent; font: var(--wx-text-body); color: var(--wx-color-text-muted); white-space: nowrap; cursor: pointer; }
+button.wx-steps__btn:hover:not(:disabled) { color: var(--wx-color-text); }
+button.wx-steps__btn:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+button.wx-steps__btn:disabled { cursor: default; }
+.wx-steps__step.is-current button.wx-steps__btn { font: var(--wx-text-body-strong); color: var(--wx-color-text); }
+.wx-steps__mark { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--wx-space-24); height: var(--wx-space-24); border: 2px solid var(--wx-color-border); border-radius: var(--wx-radius-round); font: var(--wx-text-label-strong); color: var(--wx-color-text-muted); }
+.wx-steps__step.is-current .wx-steps__mark { border-color: var(--wx-color-brand); background: var(--wx-color-brand); color: var(--wx-color-on-brand); }
+.wx-steps__step.is-done .wx-steps__mark { border-color: var(--wx-color-brand); background: var(--wx-color-brand-subtle); color: var(--wx-color-brand); }
+.wx-steps__next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wx-space-12); padding: var(--wx-space-12) var(--wx-space-12) var(--wx-space-12) var(--wx-space-16); border-radius: var(--wx-radius-panel); background: var(--wx-color-fill); font: var(--wx-text-body); color: var(--wx-color-text-body); }
+@media (max-width: 640px) {
+  .wx-steps { flex-direction: column; align-items: flex-start; }
+  .wx-steps__step:not(:last-child)::after { display: none; }
+}
+
+/* ============ Version 2 layout: add .wx-v2 to a page or section. Same colors, softer and roomier shapes ============ */
+.wx-v2 .wx-card { padding: var(--wx-space-24); border: 0; border-radius: var(--wx-radius-card); box-shadow: none; }
+.wx-v2 .wx-card__title { font: var(--wx-text-heading); font-weight: 500; }
+
+.wx-hero { display: flex; flex-direction: column; gap: var(--wx-space-24); min-height: 192px; box-sizing: border-box; padding: var(--wx-space-24); border-radius: var(--wx-radius-card); background: radial-gradient(120% 140% at 100% 0, var(--wx-color-brand-halo), transparent 64%), linear-gradient(135deg, var(--wx-color-surface), var(--wx-color-brand-subtle)); }
+.wx-hero__top, .wx-hero__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wx-space-16); }
+.wx-hero .wx-hero__title { margin: 0; font: 500 32px/40px var(--wx-font-sans); letter-spacing: 0; color: var(--wx-color-text); }
+.wx-hero .wx-hero__sub { margin: var(--wx-space-4) 0 0; font: var(--wx-text-body); color: var(--wx-color-text-body); text-wrap: balance; }
+.wx-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wx-space-8); margin-left: auto; }
+.wx-pill { display: inline-flex; align-items: center; gap: var(--wx-space-8); box-sizing: border-box; min-height: var(--wx-space-32); padding: var(--wx-space-4) var(--wx-space-16); border-radius: var(--wx-radius-pill); background: var(--wx-color-surface); font: var(--wx-text-label-strong); color: var(--wx-color-text); }
+
+.wx-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wx-space-16); }
+.wx-stat { display: flex; flex-direction: column; align-items: flex-start; gap: var(--wx-space-16); box-sizing: border-box; padding: var(--wx-space-16); border: 0; border-radius: var(--wx-radius-card); background: var(--wx-color-surface); font: inherit; text-align: left; }
+.wx-stat__top { display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-8); align-self: stretch; }
+.wx-stat__icon { display: inline-flex; align-items: center; justify-content: center; width: var(--wx-space-32); height: var(--wx-space-32); border-radius: var(--wx-radius-round); background: var(--wx-color-fill); color: var(--wx-color-text-body); }
+.wx-stat__icon svg { width: 16px; height: 16px; }
+.wx-stat__body { display: flex; flex-direction: column; gap: var(--wx-space-4); margin-top: auto; }
+.wx-stat__value { font: 400 32px/40px var(--wx-font-sans); color: var(--wx-color-text); font-variant-numeric: tabular-nums; }
+.wx-stat__value--text { font: 500 20px/24px var(--wx-font-sans); padding: var(--wx-space-8) 0; text-wrap: balance; }
+.wx-stat__unit { margin-left: var(--wx-space-4); font: var(--wx-text-label); color: var(--wx-color-text-muted); }
+.wx-stat__label { font: var(--wx-text-label); color: var(--wx-color-text-muted); }
+button.wx-stat { cursor: pointer; transition: box-shadow var(--wx-duration-fast); }
+button.wx-stat:hover { box-shadow: var(--wx-shadow-float); }
+button.wx-stat:hover .wx-stat__icon:last-child { background: var(--wx-color-brand-subtle); color: var(--wx-color-brand-hover); }
+button.wx-stat:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+@media (max-width: 640px) { .wx-stats { grid-template-columns: minmax(0, 1fr); } }
+
+/* ============ Badge, chip, count ============ */
+.wx-badge { display: inline-flex; align-items: center; gap: var(--wx-space-4); height: 20px; padding: 0 var(--wx-space-8); border-radius: var(--wx-radius-pill); background: var(--wx-color-fill); font: var(--wx-text-label-strong); color: var(--wx-color-text-body); white-space: nowrap; }
+.wx-badge--brand { background: var(--wx-color-brand-subtle); color: var(--wx-color-brand-hover); }
+.wx-badge--success { background: var(--wx-color-success-subtle); color: var(--wx-color-success-text); }
+.wx-badge--warning { background: var(--wx-color-warning-subtle); color: var(--wx-color-warning-text); }
+.wx-badge--danger { background: var(--wx-color-danger-subtle); color: var(--wx-color-danger-text); }
+.wx-badge--pro { background: var(--wx-color-pro-bg); color: var(--wx-color-pro-text); box-shadow: inset 0 0 0 1px var(--wx-color-pro-ring); }
+.wx-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--wx-space-8); box-sizing: border-box; border-radius: var(--wx-radius-pill); background: var(--wx-color-fill); font: var(--wx-text-label-strong); color: var(--wx-color-text-body); }
+.wx-chip { display: inline-flex; align-items: center; gap: var(--wx-space-8); height: var(--wx-control-sm); padding: 0 var(--wx-space-12); border: 1px solid var(--wx-color-border); border-radius: var(--wx-radius-pill); background: var(--wx-color-surface); font: var(--wx-text-label); color: var(--wx-color-text-body); cursor: pointer; }
+.wx-chip:hover { background: var(--wx-color-fill); }
+.wx-chip.is-active { background: var(--wx-color-brand-subtle); border-color: transparent; color: var(--wx-color-brand-hover); font-weight: 600; }
+.wx-chip:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+.wx-status { display: inline-flex; align-items: center; gap: var(--wx-space-8); font: var(--wx-text-label-strong); }
+.wx-status::before { content: ''; width: 8px; height: 8px; border-radius: var(--wx-radius-round); background: var(--wx-color-text-muted); }
+.wx-status--success { color: var(--wx-color-success-text); }
+.wx-status--success::before { background: var(--wx-color-success); box-shadow: 0 0 0 4px var(--wx-color-success-halo); }
+.wx-status--danger { color: var(--wx-color-danger-text); }
+.wx-status--danger::before { background: var(--wx-color-danger); }
+
+/* ============ Form ============ */
+.wx-field { display: flex; flex-direction: column; gap: var(--wx-space-8); }
+.wx-label { font: var(--wx-text-body-strong); color: var(--wx-color-text); }
+.wx-input, .wx-select { box-sizing: border-box; width: 100%; height: var(--wx-control-md); padding: 0 var(--wx-space-12); border: 1px solid var(--wx-color-border); border-radius: var(--wx-radius-control); background: var(--wx-color-surface); font: var(--wx-text-body); color: var(--wx-color-text); }
+.wx-input::placeholder { color: var(--wx-color-text-muted); }
+.wx-input:focus, .wx-select:focus { outline: none; border-color: var(--wx-color-brand); box-shadow: var(--wx-focus-ring); }
+.wx-input--sm, .wx-select--sm { height: var(--wx-control-sm); font: var(--wx-text-label); }
+.wx-input-wrap { position: relative; }
+.wx-input-wrap > svg { position: absolute; left: var(--wx-space-12); top: 50%; transform: translateY(-50%); color: var(--wx-color-text-muted); pointer-events: none; }
+.wx-input-wrap > .wx-input { padding-left: var(--wx-space-32); }
+.wx-hint { font: var(--wx-text-label); color: var(--wx-color-text-muted); }
+.wx-error { display: flex; align-items: center; gap: var(--wx-space-8); font: var(--wx-text-label); color: var(--wx-color-danger-text); }
+.wx-field.is-invalid .wx-input { border-color: var(--wx-color-danger); box-shadow: 0 0 0 3px var(--wx-color-danger-subtle); }
+
+/* ============ Table ============ */
+.wx-table { width: 100%; border-collapse: collapse; font: var(--wx-text-body); }
+.wx-table th { padding: var(--wx-space-12) var(--wx-space-24); text-align: left; font: var(--wx-text-label-strong); color: var(--wx-color-text-muted); border-bottom: 1px solid var(--wx-color-border); }
+.wx-table td { padding: var(--wx-space-16) var(--wx-space-24); border-bottom: 1px solid var(--wx-color-border); color: var(--wx-color-text-body); vertical-align: middle; }
+.wx-table tr:last-child td { border-bottom: 0; }
+.wx-table tbody tr:hover td { background: var(--wx-color-bg); }
+.wx-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.wx-toolbar { display: flex; align-items: center; gap: var(--wx-space-8); padding: var(--wx-space-16) var(--wx-space-24); }
+
+/* ============ KPI card ============ */
+.wx-kpi { display: flex; flex-direction: column; gap: var(--wx-space-4); padding: var(--wx-space-24); border: 1px solid var(--wx-color-border-faint); border-radius: var(--wx-radius-card); background: var(--wx-color-surface); box-shadow: var(--wx-shadow-card); }
+.wx-kpi__label { display: flex; align-items: center; justify-content: space-between; font: var(--wx-text-label-strong); color: var(--wx-color-text-body); }
+.wx-kpi__value { font: var(--wx-text-kpi); color: var(--wx-color-text); font-variant-numeric: tabular-nums; }
+.wx-kpi__hint { font: var(--wx-text-label); color: var(--wx-color-text-muted); }
+.wx-kpi.is-locked .wx-kpi__value { font: var(--wx-text-title); color: var(--wx-color-text-muted); }
+
+/* ============ Option tile (choose one) ============ */
+.wx-tile { display: flex; flex-direction: column; gap: var(--wx-space-16); padding: var(--wx-space-24); border-radius: var(--wx-radius-panel); background: var(--wx-color-surface); box-shadow: inset 0 0 0 1px var(--wx-color-border); }
+.wx-tile.is-selected { background: linear-gradient(180deg, var(--wx-color-brand-wash), var(--wx-color-surface) 70%); box-shadow: inset 0 0 0 2px var(--wx-color-brand); }
+.wx-tile__top { display: flex; align-items: center; gap: var(--wx-space-12); }
+.wx-tile__icon { display: inline-flex; align-items: center; justify-content: center; width: var(--wx-control-md); height: var(--wx-control-md); border-radius: var(--wx-radius-control); background: var(--wx-color-fill); color: var(--wx-color-text-body); flex: none; }
+.wx-tile.is-selected .wx-tile__icon { background: var(--wx-color-brand); color: var(--wx-color-on-brand); }
+.wx-tile__name { flex: 1; font: var(--wx-text-title); color: var(--wx-color-text); }
+/* Row tile: one of a few choices, as icon, name, one line and a check */
+.wx-tile--row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: var(--wx-space-12); row-gap: 0; padding: var(--wx-space-12); border: 0; border-radius: var(--wx-radius-card); box-shadow: inset 0 0 0 1px var(--wx-color-border); text-align: left; font: inherit; cursor: pointer; transition: box-shadow var(--wx-duration-fast) var(--wx-ease), transform var(--wx-duration-fast) var(--wx-ease); }
+.wx-tile--row:hover { transform: translateY(-2px); box-shadow: var(--wx-shadow-raised), inset 0 0 0 1px var(--wx-color-brand); }
+.wx-tile--row.is-selected:hover { box-shadow: var(--wx-shadow-raised), inset 0 0 0 2px var(--wx-color-brand); }
+.wx-tile--row:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+.wx-tile--row .wx-tile__icon { grid-column: 1; grid-row: 1 / 3; }
+.wx-tile--row .wx-tile__top { display: contents; }
+.wx-tile--row .wx-tile__name { grid-column: 2; grid-row: 1; align-self: end; }
+.wx-tile--row .wx-hint { grid-column: 2; grid-row: 2; align-self: start; }
+.wx-tile--row .wx-tile__check { grid-column: 3; grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; width: var(--wx-space-24); height: var(--wx-space-24); border-radius: var(--wx-radius-round); box-shadow: inset 0 0 0 1px var(--wx-color-border); color: transparent; }
+.wx-tile--row.is-selected .wx-tile__check { background: var(--wx-color-brand); box-shadow: none; color: var(--wx-color-on-brand); }
+@media (prefers-reduced-motion: reduce) { .wx-tile--row { transition: none; } .wx-tile--row:hover { transform: none; } }
+.wx-checks { list-style: none; margin: 0; padding: var(--wx-space-16) 0 0; border-top: 1px solid var(--wx-color-border); display: flex; flex-direction: column; gap: var(--wx-space-8); }
+.wx-checks li { display: flex; align-items: center; gap: var(--wx-space-8); }
+.wx-checks svg { flex: none; color: var(--wx-color-success); }
+.wx-tile.is-locked .wx-checks svg { color: var(--wx-color-text-muted); }
+
+/* ============ Notice, danger row, plan panel ============ */
+.wx-notice { display: flex; gap: var(--wx-space-12); padding: var(--wx-space-16); border-radius: var(--wx-radius-panel); background: var(--wx-color-brand-subtle); color: var(--wx-color-text-body); }
+.wx-notice--success { background: var(--wx-color-success-subtle); }
+.wx-notice--warning { background: var(--wx-color-warning-subtle); box-shadow: inset 0 0 0 1px var(--wx-color-warning-border); }
+.wx-notice--danger { background: var(--wx-color-danger-subtle); box-shadow: inset 0 0 0 1px var(--wx-color-danger-border); }
+.wx-danger-row { display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-24); padding: var(--wx-space-16) var(--wx-space-24); border-radius: var(--wx-radius-panel); box-shadow: inset 0 0 0 1px var(--wx-color-border); }
+.wx-danger-row__text { display: flex; flex-direction: column; gap: var(--wx-space-4); color: var(--wx-color-text-muted); }
+.wx-danger-row__text strong { font-weight: 600; color: var(--wx-color-text); }
+.wx-plan-panel { padding: var(--wx-space-16); border-radius: var(--wx-radius-panel); background: var(--wx-color-pro-bg); box-shadow: inset 0 0 0 1px var(--wx-color-pro-ring); }
+.wx-plan-panel__head { display: flex; align-items: center; gap: var(--wx-space-8); font: var(--wx-text-label-strong); color: var(--wx-color-pro-text); }
+
+/* ============ Modal ============ */
+.wx-modal { position: fixed; inset: 0; z-index: var(--wx-z-modal); display: flex; align-items: center; justify-content: center; padding: var(--wx-space-24); background: var(--wx-color-scrim); }
+.wx-modal__dialog { display: flex; flex-direction: column; width: 100%; max-width: 840px; max-height: 100%; background: var(--wx-color-surface); border-radius: var(--wx-radius-card); box-shadow: var(--wx-shadow-popover); overflow: hidden; }
+.wx-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--wx-space-16); padding: var(--wx-space-32); }
+.wx-modal__title { font: var(--wx-text-page); color: var(--wx-color-text); }
+.wx-modal__sub { margin-top: var(--wx-space-4); color: var(--wx-color-text-muted); }
+.wx-modal__body { flex: 1; overflow: auto; border-top: 1px solid var(--wx-color-border); }
+.wx-modal__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-16); padding: var(--wx-space-16) var(--wx-space-32); border-top: 1px solid var(--wx-color-border); }
+
+/* ============ Tooltip (instant, no delay) ============ */
+[data-tip] { position: relative; }
+[data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + var(--wx-space-8)); left: 50%; transform: translateX(-50%); padding: var(--wx-space-4) var(--wx-space-8); border-radius: var(--wx-radius-control); background: var(--wx-color-text); color: var(--wx-color-on-brand); font: var(--wx-text-label); white-space: nowrap; pointer-events: none; opacity: 0; z-index: var(--wx-z-tooltip); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; }
+
+/* ============ Side menu + pager (help / docs style pages) ============ */
+.wx-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--wx-space-32); align-items: start; }
+.wx-sidenav { position: sticky; top: var(--wx-space-16); display: flex; flex-direction: column; gap: var(--wx-space-4); }
+.wx-sidenav__label { margin: var(--wx-space-16) 0 var(--wx-space-4); padding: 0 var(--wx-space-12); font: var(--wx-text-label-strong); color: var(--wx-color-text-muted); }
+.wx-sidenav__label:first-child { margin-top: 0; }
+.wx-sidenav__item { display: flex; align-items: center; gap: var(--wx-space-12); height: var(--wx-control-md); padding: 0 var(--wx-space-12); border: 0; border-radius: var(--wx-radius-control); background: transparent; color: var(--wx-color-text-body); text-align: left; text-decoration: none; cursor: pointer; }
+.wx-sidenav__item:hover { background: var(--wx-color-fill); color: var(--wx-color-text); }
+.wx-sidenav__item.is-active { background: var(--wx-color-brand-subtle); color: var(--wx-color-brand); font-weight: 600; }
+.wx-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-16); margin-top: var(--wx-space-24); }
+
+/* ============ Accordion (FAQ) ============ */
+.wx-accordion { background: var(--wx-color-surface); border: 1px solid var(--wx-color-border-faint); border-radius: var(--wx-radius-card); box-shadow: var(--wx-shadow-card); overflow: hidden; }
+.wx-accordion__item + .wx-accordion__item { border-top: 1px solid var(--wx-color-border); }
+.wx-accordion__q { display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-16); width: 100%; padding: var(--wx-space-16) var(--wx-space-32); border: 0; background: none; text-align: left; font: var(--wx-text-body-strong); color: var(--wx-color-text); cursor: pointer; }
+.wx-accordion__q:hover { background: var(--wx-color-fill); }
+.wx-accordion__a { padding: 0 var(--wx-space-32) var(--wx-space-16); }
+
+/* ============ Timeline thread (roadmap, changelog) ============ */
+.wx-thread { position: relative; display: flex; flex-direction: column; gap: var(--wx-space-32); }
+.wx-thread::before { content: ''; position: absolute; left: 3px; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; background: var(--wx-color-border); }
+.wx-thread__stage { position: relative; padding-left: var(--wx-space-32); }
+.wx-thread__stage > .wx-dot { position: absolute; left: 0; top: var(--wx-space-8); }
+.wx-dot { width: 8px; height: 8px; border-radius: var(--wx-radius-round); background: var(--wx-color-text-muted); }
+.wx-dot--success { background: var(--wx-color-success); box-shadow: 0 0 0 4px var(--wx-color-success-halo); }
+.wx-dot--brand { background: var(--wx-color-brand); box-shadow: 0 0 0 4px var(--wx-color-brand-halo); }
+
+/* ============ Empty state ============ */
+.wx-empty { display: flex; flex-direction: column; align-items: center; gap: var(--wx-space-8); padding: var(--wx-space-48) var(--wx-space-24); text-align: center; color: var(--wx-color-text-muted); }
+.wx-empty__title { font: var(--wx-text-title); color: var(--wx-color-text); }
+
+/* ============ Tour popover ============ */
+.wx-tour { position: fixed; z-index: var(--wx-z-tour); display: flex; flex-direction: column; width: 384px; max-width: calc(100vw - 24px); padding: var(--wx-space-24); background: var(--wx-color-surface); border-radius: var(--wx-radius-card); box-shadow: var(--wx-shadow-popover); }
+.wx-tour__count { margin-bottom: var(--wx-space-8); font: var(--wx-text-label-strong); color: var(--wx-color-brand); }
+.wx-tour__title { margin-bottom: var(--wx-space-8); padding-right: var(--wx-space-48); font: var(--wx-text-heading); color: var(--wx-color-text); }
+.wx-tour__bar { height: 4px; margin-top: var(--wx-space-24); border-radius: 4px; background: var(--wx-color-fill); overflow: hidden; }
+.wx-tour__bar > span { display: block; height: 100%; border-radius: 4px; background: var(--wx-color-brand); transition: width var(--wx-duration); }
+.wx-tour__actions { display: flex; align-items: center; justify-content: space-between; margin-top: var(--wx-space-24); }
+.wx-spotlight { position: fixed; z-index: var(--wx-z-tour); border-radius: var(--wx-radius-panel); box-shadow: 0 0 0 9999px var(--wx-color-scrim), 0 0 0 2px var(--wx-color-brand), 0 0 0 6px var(--wx-indigo-alpha-35); pointer-events: none; }
+
+/* ============ Layout helpers ============ */
+.wx-grid { display: grid; gap: var(--wx-space-16); }
+.wx-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wx-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wx-stack > * + * { margin-top: var(--wx-space-24); }
+@media (max-width: 900px) {
+  .wx-grid--2, .wx-grid--3, .wx-split { grid-template-columns: 1fr; }
+  .wx-sidenav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .wx-page-head { flex-wrap: wrap; }
+  .wx-danger-row { flex-direction: column; align-items: flex-start; }
+}

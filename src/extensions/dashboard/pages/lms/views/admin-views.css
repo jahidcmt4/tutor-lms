@@ -1,0 +1,50 @@
+/* Overview, onboarding, Settings and Plans views (chunk 023). Tokens and components come from
+   src/styles/wix-app-ui (pinned). 4px grid, semantic tokens, no raw colours. */
+
+/* Onboarding */
+.lms-onboarding .wx-steps__btn { cursor: default; }
+.lms-onboarding__help { flex: 1 1 280px; text-wrap: pretty; }
+.lms-onboarding .wx-steps__next a.wx-btn { text-decoration: none; }
+
+/* Overview cards */
+.lms-ov-stats.wx-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lms-ov-stat.wx-stat { min-height: 160px; }
+@media (max-width: 900px) { .lms-ov-stats.wx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .lms-ov-stats.wx-stats { grid-template-columns: minmax(0, 1fr); } }
+.lms-ov-foot { display: flex; justify-content: flex-end; }
+
+/* Settings */
+.lms-set-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--wx-space-16); }
+.lms-set-switch > div { min-width: 0; }
+.lms-set-switch p { margin: 0; }
+.lms-set-readonly { margin: 0; font: var(--wx-text-body); color: var(--wx-color-text); }
+.lms-set-title { display: inline-flex; align-items: center; gap: var(--wx-space-8); }
+.lms-set-pro.wx-plan-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wx-space-12); }
+.lms-set-pro .wx-hint { color: var(--wx-color-pro-text); }
+.lms-upgrade.wx-btn, .lms-upgrade.wx-btn:hover { flex: none; color: var(--wx-color-on-brand); text-decoration: none; white-space: nowrap; }
+.lms-set-fieldset { display: flex; flex-direction: column; gap: var(--wx-space-16); min-width: 0; margin: 0; padding: 0; border: 0; }
+.lms-set-fieldset:disabled { opacity: 0.6; }
+.lms-set-color { display: flex; align-items: center; gap: var(--wx-space-8); max-width: 240px; }
+.lms-set-color__swatch { flex: none; width: var(--wx-control-md); height: var(--wx-control-md); padding: var(--wx-space-4); border: 1px solid var(--wx-color-border); border-radius: var(--wx-radius-control); background: var(--wx-color-surface); cursor: pointer; }
+.lms-set-color__swatch:focus-visible { outline: none; box-shadow: var(--wx-focus-ring); }
+.lms-set-usage { display: flex; flex-direction: column; gap: var(--wx-space-8); }
+.lms-set-usage__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--wx-space-12); }
+.lms-set-usage__count { font-variant-numeric: tabular-nums; }
+.lms-set-bar { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--wx-space-12); padding: var(--wx-space-16) var(--wx-space-24); border-radius: var(--wx-radius-card); background: var(--wx-color-surface); box-shadow: var(--wx-shadow-card); }
+.lms-set-bar .wx-notice { flex: 1 1 280px; }
+.lms-set-bar__buttons { display: flex; gap: var(--wx-space-8); }
+
+/* Plans */
+.lms-plans.wx-table th, .lms-plans.wx-table td { padding: var(--wx-space-12) var(--wx-space-16); }
+.lms-plans.wx-table tbody th { font: var(--wx-text-body); color: var(--wx-color-text); }
+.lms-plans .lms-plans__plan { width: 200px; text-align: center; }
+.lms-plans .lms-plans__plan.is-pro { background: var(--wx-color-bg); }
+.lms-plans thead .lms-plans__plan { vertical-align: top; }
+.lms-plans thead .lms-plans__plan > * + * { margin-top: var(--wx-space-8); }
+.lms-plans__name { display: block; font: var(--wx-text-heading); color: var(--wx-color-text); }
+.lms-plans.wx-table .lms-plans__group th { padding-top: var(--wx-space-24); font: var(--wx-text-label-strong); color: var(--wx-color-text-muted); }
+.lms-plans__desc, .lms-plans__soon { display: block; }
+.lms-plans__usage.wx-hint { margin: var(--wx-space-8) 0 0; font-variant-numeric: tabular-nums; }
+.lms-plans__note.wx-hint { margin: var(--wx-space-16) 0 0; }
+.lms-plans__mark { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--wx-radius-round); vertical-align: middle; color: var(--wx-color-text-muted); }
+.lms-plans__mark.is-included { color: var(--wx-color-success); }

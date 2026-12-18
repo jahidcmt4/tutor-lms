@@ -1,0 +1,27 @@
+/* Students view and student detail (chunk 021). wix-app-ui tokens only. */
+.lms-students-course.wx-select { width: auto; max-width: 240px; }
+.lms-student-cell { display: flex; flex-direction: column; gap: var(--wx-space-4); min-width: 0; }
+.lms-nowrap { white-space: nowrap; }
+.lms-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.lms-progress-cell { display: inline-flex; align-items: center; gap: var(--wx-space-8); min-width: 120px; }
+.lms-progress-cell__bar.wx-progress { flex: 1 1 80px; min-width: 64px; }
+.lms-progress-cell__pct { font: var(--wx-text-label); font-variant-numeric: tabular-nums; color: var(--wx-color-text-body); min-width: 4ch; text-align: right; }
+
+.lms-student { display: flex; flex-direction: column; gap: var(--wx-space-16); }
+.lms-student-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--wx-space-16); margin: 0; }
+.lms-student-facts > div { display: flex; flex-direction: column; gap: var(--wx-space-4); }
+.lms-student-facts dt { font: var(--wx-text-label); color: var(--wx-color-text-muted); }
+.lms-student-facts dd { margin: 0; font: var(--wx-text-body); color: var(--wx-color-text); }
+
+.lms-student-topic__title { margin: 0 0 var(--wx-space-8); font: var(--wx-text-label-strong); color: var(--wx-color-text-body); }
+.lms-student-items { display: flex; flex-direction: column; gap: var(--wx-space-8); margin: 0; padding: 0; list-style: none; }
+.lms-student-item { display: flex; align-items: flex-start; gap: var(--wx-space-12); }
+.lms-student-item__mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border: 1px solid var(--wx-color-border); border-radius: var(--wx-radius-round); color: var(--wx-color-on-brand); }
+.lms-student-item.is-done .lms-student-item__mark { border-color: var(--wx-color-success); background: var(--wx-color-success); }
+.lms-student-item__mark svg { width: 12px; height: 12px; }
+.lms-student-item__text { display: flex; flex-direction: column; gap: var(--wx-space-4); min-width: 0; }
+.lms-student-item__title { font: var(--wx-text-body); color: var(--wx-color-text); }
+
+.lms-student-attempts-head { padding: var(--wx-space-16) var(--wx-space-24); border-bottom: 1px solid var(--wx-color-border); }
+.lms-student-attempts-head .wx-card__title { margin: 0; }

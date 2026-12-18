@@ -1,0 +1,225 @@
+/* LMS My Courses (SITE-04). Shared look: src/site/theme.css + src/site/ui/ui.module.css (src/site/DESIGN.md). */
+
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-5);
+  padding: 4px;
+}
+
+/* ---------- header: title + stat chips ---------- */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--lms-space-3) var(--lms-space-6);
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-1);
+  min-width: 0;
+}
+.title {
+  font-size: var(--lms-text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.subtitle {
+  color: var(--lms-muted);
+  font-size: var(--lms-text-sm);
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lms-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lms-space-2);
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--lms-hairline);
+  border-radius: var(--lms-radius-pill);
+  background: var(--lms-soft);
+  font-size: var(--lms-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.statIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lms-accent);
+  color: var(--lms-accent-text);
+}
+.statDone .statIcon {
+  background: var(--lms-success);
+  color: #fff;
+}
+
+.note {
+  padding: 10px 14px;
+  border-radius: var(--lms-radius-control);
+  background: var(--lms-accent-soft);
+  font-size: var(--lms-text-sm);
+}
+
+/* ---------- tabs: segmented control (scrolls sideways when narrow) ---------- */
+.tabsScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* room for the focus ring */
+  padding: 4px;
+  margin: -4px;
+}
+.tabsScroll::-webkit-scrollbar {
+  display: none;
+}
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--lms-hairline);
+  border-radius: calc(var(--lms-radius-control) + 4px);
+  background: var(--lms-soft);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lms-space-2);
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--lms-radius-control);
+  background: transparent;
+  color: var(--lms-muted);
+  font-size: var(--lms-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--lms-duration) ease, color var(--lms-duration) ease, box-shadow var(--lms-duration) ease;
+}
+.tab:hover {
+  color: inherit;
+  background: var(--lms-soft);
+}
+.tab[aria-selected='true'] {
+  background: var(--lms-accent);
+  color: var(--lms-accent-text);
+  box-shadow: var(--lms-shadow-sm);
+}
+.tabCount {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--lms-radius-pill);
+  background: var(--lms-soft);
+  font-size: var(--lms-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tab[aria-selected='true'] .tabCount {
+  background: color-mix(in srgb, var(--lms-accent-text) 22%, transparent);
+}
+
+.panel:focus-visible {
+  border-radius: var(--lms-radius);
+}
+
+/* ---------- progress inside a card ---------- */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lms-space-2);
+  margin-top: var(--lms-space-2);
+}
+.progressHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lms-space-2);
+  font-size: var(--lms-text-sm);
+}
+.progressNote {
+  color: var(--lms-muted);
+}
+.progressPct {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.progress[data-done] .progressPct {
+  color: var(--lms-success);
+}
+.track {
+  height: 6px;
+  border-radius: var(--lms-radius-pill);
+  background: color-mix(in srgb, var(--lms-on-surface) 9%, transparent);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lms-accent);
+  transition: width 0.4s var(--lms-ease);
+}
+.progress[data-done] .fill {
+  background: var(--lms-success);
+}
+.doneBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 8px;
+  border-radius: var(--lms-radius-pill);
+  background: var(--lms-success-soft);
+  color: var(--lms-success);
+  font-size: var(--lms-text-xs);
+  font-weight: 700;
+}
+
+/* ---------- card footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lms-space-2);
+  padding: var(--lms-space-4) var(--lms-space-5) var(--lms-space-5);
+}
+/* Above the card title link's ::after overlay, so these links get their own clicks. */
+.action {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+}
+
+/* ---------- empty / logged-out ---------- */
+.browse {
+  text-decoration: none;
+}
+.narrow {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ---------- small widths ---------- */
+@container (max-width: 480px) {
+  .title {
+    font-size: var(--lms-text-xl);
+  }
+  .header {
+    align-items: flex-start;
+  }
+  .tab {
+    padding: 8px 12px;
+  }
+}

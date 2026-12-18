@@ -1,0 +1,30 @@
+/* Pinned copy of wix-app-ui v0.2.0 (wix/wix-app-ui/css/base.css), copied 2026-12-17. Do not edit here: fix it upstream, then copy again. */
+/* Wix App UI base: scoped reset. Put class "wx-app" on your app root; nothing outside it is touched. */
+
+.wx-app {
+  box-sizing: border-box;
+  max-width: var(--wx-page-max);
+  margin: 0 auto;
+  padding: var(--wx-space-32) var(--wx-space-24);
+  font: var(--wx-text-body);
+  color: var(--wx-color-text-body);
+  background: var(--wx-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+.wx-app *, .wx-app *::before, .wx-app *::after { box-sizing: inherit; }
+.wx-app h1, .wx-app h2, .wx-app h3, .wx-app h4, .wx-app p, .wx-app ul, .wx-app ol { margin: 0; }
+.wx-app h1 { font: var(--wx-text-page); color: var(--wx-color-text); }
+.wx-app h2 { font: var(--wx-text-heading); color: var(--wx-color-text); }
+.wx-app h3, .wx-app h4 { font: var(--wx-text-title); color: var(--wx-color-text); }
+.wx-app h1, .wx-app h2, .wx-app h3, .wx-app h4 { text-wrap: balance; }
+.wx-app p { text-wrap: pretty; }
+/* LMS local fix 2026-12-18: skip .wx-btn buttons, else this (0,1,1) beats .wx-btn (0,1,0) and button text
+   takes the surrounding colour (dark text on the brand button inside .wx-empty). */
+.wx-app button:not([class*="wx-btn"]) { font: inherit; color: inherit; }
+.wx-app a { color: var(--wx-color-brand); }
+.wx-app code { font: var(--wx-text-mono); padding: var(--wx-space-4) var(--wx-space-8); border-radius: var(--wx-space-4); background: var(--wx-color-fill); color: var(--wx-color-text); }
+
+/* Keep the page from jumping sideways when a view adds or removes the scrollbar */
+html:has(.wx-app) { scrollbar-gutter: stable; }
+
+.wx-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

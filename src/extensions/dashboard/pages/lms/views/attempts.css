@@ -1,0 +1,50 @@
+/* Quiz attempts and grading (chunk 022). Layout only: tokens and components come from
+   src/styles/wix-app-ui (pinned). 4px grid, semantic tokens, no raw colours. */
+
+/* List */
+.lms-attempts-bar .lms-attempts-select { width: auto; min-width: 180px; max-width: 260px; }
+.lms-attempts-select:disabled { opacity: 0.6; cursor: not-allowed; }
+.lms-attempts-count.wx-count { min-width: 16px; height: 16px; padding: 0 var(--wx-space-4); background: var(--wx-color-warning-subtle); color: var(--wx-color-warning-text); }
+.lms-attempts td.is-num { font-variant-numeric: tabular-nums; }
+.lms-attempts-pending.wx-notice { align-items: center; justify-content: space-between; }
+.lms-attempt-result { display: inline-flex; align-items: center; gap: var(--wx-space-8); }
+.lms-status--warning.wx-status { color: var(--wx-color-warning-text); }
+.lms-status--warning.wx-status::before { background: var(--wx-color-warning-text); }
+
+/* Detail header */
+.lms-attempt-head { min-width: 0; }
+.lms-attempt-actions, .lms-attempt-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--wx-space-8); }
+.lms-attempt-facts { display: flex; flex-wrap: wrap; gap: var(--wx-space-16) var(--wx-space-32); margin: var(--wx-space-16) 0 0; }
+.lms-attempt-facts > div { display: flex; flex-direction: column; gap: var(--wx-space-4); }
+.lms-attempt-facts dd { margin: 0; font: var(--wx-text-body); color: var(--wx-color-text); }
+.lms-attempt-num { font-variant-numeric: tabular-nums; }
+.lms-attempt-error { display: flex; align-items: center; gap: var(--wx-space-12); }
+.lms-attempt-error .wx-notice { flex: 1 1 auto; }
+
+/* Question card */
+.lms-attempt-q__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--wx-space-16); }
+.lms-attempt-q__title { display: flex; flex-direction: column; gap: var(--wx-space-4); min-width: 0; }
+.lms-attempt-q__title .wx-card__title { white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.lms-attempt-q__badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--wx-space-8); }
+.lms-attempt-q__body { display: flex; flex-direction: column; gap: var(--wx-space-12); margin-top: var(--wx-space-16); }
+
+.lms-attempt-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--wx-space-8); }
+.lms-attempt-option { display: flex; align-items: center; gap: var(--wx-space-8); padding: var(--wx-space-8) var(--wx-space-12); border: 1px solid var(--wx-color-border); border-radius: var(--wx-radius-control); }
+.lms-attempt-option.is-picked { border-color: var(--wx-color-brand); }
+.lms-attempt-option.is-correct { background: var(--wx-color-success-subtle); }
+.lms-attempt-option__mark { flex: none; display: inline-flex; width: 16px; color: var(--wx-color-success-text); }
+.lms-attempt-option__text { flex: 1 1 auto; min-width: 0; font: var(--wx-text-body); color: var(--wx-color-text); overflow-wrap: anywhere; }
+.lms-attempt-option__tags { display: flex; flex-wrap: wrap; gap: var(--wx-space-4); }
+
+.lms-attempt-template { margin: 0; font: var(--wx-text-body); color: var(--wx-color-text); white-space: pre-wrap; }
+.lms-attempt-blank { display: inline-block; min-width: 40px; margin: 0 var(--wx-space-4); border-bottom: 1px solid var(--wx-color-text-muted); text-align: center; font: var(--wx-text-label-strong); color: var(--wx-color-text-muted); }
+.lms-attempt-blanks__table td:first-child { width: 64px; font-variant-numeric: tabular-nums; }
+
+.lms-attempt-text { margin: 0; padding: var(--wx-space-12) var(--wx-space-16); border-radius: var(--wx-radius-control); background: var(--wx-color-fill); font: var(--wx-text-body); color: var(--wx-color-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lms-attempt-explain { display: flex; flex-direction: column; gap: var(--wx-space-4); margin: 0; font: var(--wx-text-body); color: var(--wx-color-text-body); white-space: pre-wrap; }
+
+.lms-attempt-grade { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--wx-space-16); margin-top: var(--wx-space-16); padding-top: var(--wx-space-16); border-top: 1px solid var(--wx-color-border); }
+.lms-attempt-points { flex: 0 0 200px; }
+.lms-attempt-points .wx-input { width: 100%; box-sizing: border-box; padding-right: 72px; }
+.lms-attempt-points .lms-affix__end { right: var(--wx-space-32); }
+.lms-attempt-feedback { flex: 1 1 280px; }
